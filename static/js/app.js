@@ -1,3 +1,6 @@
+import {setupApps} from './apps.js?v=20261225d';
+import {setupMethod} from './method.js?v=20261225e';
+import {setupMore} from './more.js?v=20261225d';
 import {icon} from './icons.js?v=20261211';
 import {applyHighlights, CompareViewer, loadScene, prefetchScene, setBoxLoading, StreamViewer} from './viewer.js?v=20261211';
 
@@ -273,7 +276,7 @@ function setupCompare() {
 const METHODS = [
   {name: '2D-Lift (ReferDINO)', offline: true, v: [34.5, 34.3, 32.5, 24.7, 24.6, 23.6, 18.5, 20.2, 21.9, 28.4, 34.3, 29.6], all: 26.5},
   {name: '2D-Lift (SSA)', offline: true, v: [24.9, 24.0, 22.2, 18.8, 17.4, 20.9, 17.9, 17.8, 17.1, 16.4, 22.8, 22.8], all: 20.0},
-  {name: 'MVGGT (offline)', offline: true, v: [41.4, 45.5, 43.2, 35.1, 46.2, 53.1, 59.4, 55.3, 53.0, 32.2, 41.7, 34.5], all: 47.4},
+  {name: 'MVGGT', offline: true, v: [41.4, 45.5, 43.2, 35.1, 46.2, 53.1, 59.4, 55.3, 53.0, 32.2, 41.7, 34.5], all: 47.4},
   {name: '2D-Lift (OnlineRefer)', v: [32.3, 31.8, 30.4, 21.0, 23.1, 25.1, 21.6, 24.1, 24.3, 20.0, 26.7, 24.4], all: 25.5},
   {name: '2D-Lift (StreamingRVOS-1B)', v: [32.6, 31.9, 31.6, 23.4, 24.0, 23.6, 20.3, 21.2, 21.5, 21.9, 31.2, 26.5], all: 25.6},
   {name: 'Two-Stage (CUT3R+MTU3D)', v: [28.4, 32.1, 28.7, 19.2, 21.4, 22.7, 30.5, 29.2, 29.1, 18.2, 30.0, 26.0], all: 27.0},
@@ -309,9 +312,13 @@ function setupResults() {
         </div>`,
       )
       .join('');
-    $$('#res-pattern .chip').forEach((c, i) => c.classList.toggle('active', i === pat));
+    $$('#res-pattern .chip').forEach((c, i) => {
+      c.classList.toggle('active', i === pat);
+      c.setAttribute('aria-pressed', String(i === pat));
+    });
     $$('#res-length .chip').forEach((c, i) => {
       c.classList.toggle('active', i === len);
+      c.setAttribute('aria-pressed', String(i === len));
       c.disabled = pat === 0 && i < 3;
     });
     $('#res-note').textContent =
@@ -363,28 +370,26 @@ function setupPatterns() {
   new IntersectionObserver((es) => es[0].isIntersecting && root.classList.add('play'), {threshold: 0.25}).observe(root);
 }
 
-/* ------------------------------------------------------------------ Video, navigation and BibTeX */
+/* ------------------------------------------------------------------ Navigation and BibTeX */
 function setupChrome() {
-  const dialog = $('#video');
-  if (dialog) {
-    const video = $('#main-video');
-    function syncVideo() {
-      if (location.hash === '#video') {
-        if (!dialog.open) dialog.showModal();
-      } else if (dialog.open) dialog.close();
-    }
-    dialog.addEventListener('close', () => {
-      video.pause();
-      if (location.hash === '#video') history.replaceState(null, '', location.pathname + location.search);
-    });
-    window.addEventListener('hashchange', syncVideo);
-    syncVideo();
-  }
-
+  const nav = $('.mast');
+  const links = [...nav.querySelectorAll('div a')];
+  const targets = links.map(link => $(link.hash));
   const topBtn = $('#scrollTopBtn');
-  const updateTop = () => topBtn.classList.toggle('visible', window.scrollY > 420);
-  window.addEventListener('scroll', updateTop, {passive: true});
-  updateTop();
+  let current = -1;
+  function updateNavigation() {
+    topBtn.classList.toggle('visible', window.scrollY > 420);
+    const edge = nav.offsetHeight + 100;
+    let index = targets.findLastIndex(section => section.getBoundingClientRect().top <= edge);
+    if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2) index = targets.length - 1;
+    if (index === current) return;
+    links[current]?.removeAttribute('aria-current');
+    links[index]?.setAttribute('aria-current', 'location');
+    current = index;
+  }
+  window.addEventListener('scroll', updateNavigation, {passive: true});
+  window.addEventListener('resize', updateNavigation);
+  updateNavigation();
   topBtn.addEventListener('click', () => window.scrollTo({top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth'}));
   // BibTeX copy
   const copyBtn = $('#copyBibBtn');
@@ -415,10 +420,8 @@ function setupChrome() {
 setupChrome();
 setupDemo();
 setupCompare();
-if ($('#mod-mmb')) {
-  setupResults();
-  setupPatterns();
-  import('./method.js?v=20261225e').then(m => m.setupMethod());
-  import('./more.js?v=20261225d').then(m => m.setupMore());
-  import('./apps.js?v=20261225d').then(m => m.setupApps());
-}
+setupResults();
+setupPatterns();
+setupMethod();
+setupMore();
+setupApps();
