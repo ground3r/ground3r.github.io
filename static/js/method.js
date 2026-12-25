@@ -4,7 +4,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
-import {buildDiagram, D, stepPlayer} from './diagram.js?v=20261211';
+import {buildDiagram, D, stepPlayer} from './diagram.js?v=20261225c';
 import {icon} from './icons.js?v=20261211';
 import {applyHighlights, Frustum, loadScene, makeMaterial, orbitPose, pad, setBoxLoading, StreamViewer, THREE, unproject} from './viewer.js?v=20261211';
 
@@ -43,85 +43,6 @@ const groupColor = (k) => {
   return `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)})`;
 };
 const darker = (c) => c.replace(/rgb\((\d+),(\d+),(\d+)\)/, (_, r, g, b) => `rgb(${Math.round(r * 0.72)},${Math.round(g * 0.72)},${Math.round(b * 0.72)})`);
-
-/* ================================================================== architecture tour */
-// regions of the paper figure (normalised x, y, w, h), as in the video's overview
-const R = {
-  full: [0, 0, 1, 1],
-  backbone: [0.004, 0.0, 0.29, 0.478],
-  mmb: [0.004, 0.49, 0.29, 0.51],
-  sqlr: [0.296, 0.1, 0.512, 0.9],
-  out: [0.814, 0.1, 0.184, 0.9],
-};
-const STOPS = [
-  {tab: 'Overview', r: R.full, spot: null, text: 'Ground3R at a glance', sub: 'One RGB view at a time: reconstruct, remember, ground.'},
-  {tab: 'Streaming backbone', r: R.backbone, spot: R.backbone, text: 'Frozen streaming geometry backbone (CUT3R)', sub: 'Reconstructs every incoming view in a shared 3D frame.'},
-  {tab: 'Module 1 · MMB', r: R.mmb, spot: R.mmb, text: 'Module 1 · Multimodal Memory Branch', sub: 'Language-conditioned recurrent memory.', link: '#mod-mmb'},
-  {tab: 'Module 2 · SQLR', r: R.sqlr, spot: R.sqlr, text: 'Module 2 · Spatial Query Localization and Refinement', sub: 'Object proposals, 3D query inheritance, language-guided refinement.', link: '#mod-sqlr'},
-  {tab: 'Output', r: R.out, spot: R.out, text: 'Mask and visibility → 3D segmentation', sub: 'The selected mask is lifted onto the reconstruction; empty when the target is not visible.'},
-];
-
-function setupArch() {
-  const root = $('#arch-tour');
-  if (!root) return;
-  const canvas = $('#arch-canvas');
-  const spot = $('#arch-spot');
-  const cap = $('#arch-cap');
-  const tabs = $('#arch-tabs');
-  tabs.innerHTML = STOPS.map((s, i) => `<button class="chip" data-i="${i}">${s.tab}</button>`).join('');
-  let cur = -1;
-  let auto = true;
-  let timer = null;
-  let visible = false;
-  const go = (i) => {
-    cur = i;
-    const st = STOPS[i];
-    const [x, y, w, h] = st.r;
-    const s = Math.min(1 / w, 1 / h) * (st.spot ? 0.92 : 1);
-    // centre the region, but never pan past the figure's edges
-    const tx = Math.min(0, Math.max(1 - s, 0.5 - (x + w / 2) * s));
-    const ty = Math.min(0, Math.max(1 - s, 0.5 - (y + h / 2) * s));
-    canvas.style.transform = `translate(${tx * 100}%, ${ty * 100}%) scale(${s})`;
-    const sp = st.spot || [0, 0, 1, 1];
-    Object.assign(spot.style, {left: `${sp[0] * 100}%`, top: `${sp[1] * 100}%`, width: `${sp[2] * 100}%`, height: `${sp[3] * 100}%`, opacity: st.spot ? 1 : 0, borderWidth: `${3 / s}px`, borderRadius: `${12 / s}px`});
-    cap.innerHTML = `<b>${st.text}</b><span>${st.sub}</span>${st.link ? `<a href="${st.link}" class="cap-link">Details ${icon('arrowDown')}</a>` : ''}`;
-    $$('.chip', tabs).forEach((c, j) => c.classList.toggle('active', j === i));
-  };
-  const schedule = () => {
-    clearTimeout(timer);
-    if (!auto || !visible) return;
-    timer = setTimeout(() => {
-      go((cur + 1) % STOPS.length);
-      schedule();
-    }, cur === 0 ? 3200 : 3800);
-  };
-  $$('.chip', tabs).forEach((c) =>
-    c.addEventListener('click', () => {
-      auto = false;
-      clearTimeout(timer);
-      go(+c.dataset.i);
-    }),
-  );
-  // click a module on the overview to zoom into it
-  $('#arch-view').addEventListener('click', (e) => {
-    if (cur !== 0) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const u = (e.clientX - r.left) / r.width;
-    const v = (e.clientY - r.top) / r.height;
-    const k = STOPS.findIndex((s, i) => i > 0 && u >= s.r[0] && u <= s.r[0] + s.r[2] && v >= s.r[1] && v <= s.r[1] + s.r[3]);
-    if (k > 0) {
-      auto = false;
-      clearTimeout(timer);
-      go(k);
-    }
-  });
-  go(0);
-  new IntersectionObserver((es) => {
-    visible = es[0].isIntersecting;
-    if (visible) schedule();
-    else clearTimeout(timer);
-  }, {threshold: 0.5}).observe(root);
-}
 
 /* ================================================================== module 1: multimodal memory branch */
 const MMB_ITEMS = [
@@ -225,7 +146,8 @@ function setupMemoryExample() {
     viewer.homePose = orbitPose(sc, {az: 0, el: 8, r: 1.1, target: mid});
     viewer.setPose(viewer.homePose);
     slider.max = sc.meta.T - 1 + 0.999;
-    setPlay(true);
+    viewer.setStream(4.999);
+    setPlay(false);
   });
 }
 
@@ -332,8 +254,6 @@ class QueryExplorer {
     );
     this.setFrame(this.t);
     this.setMode(this.mode);
-    // demo hovering until the visitor takes over
-    this.auto = setInterval(() => this.autoStep(), 1500);
   }
   fromStep(k) {
     if (!this.d || this.user) {
@@ -341,22 +261,6 @@ class QueryExplorer {
       return;
     }
     this.setMode(k === 2 ? 'props' : 'anchors');
-  }
-  showcase() {
-    // one query per proposal group, highest objectness first
-    const f = this.d.frames[this.t];
-    const seen = new Set();
-    const qs = [...f.obj.keys()].sort((a, b) => f.obj[b] - f.obj[a]).filter((q) => f.groups[q] >= 0 && !seen.has(f.groups[q]) && seen.add(f.groups[q]));
-    return qs.slice(0, 7);
-  }
-  autoStep() {
-    if (this.user || !this.d) {
-      clearInterval(this.auto);
-      return;
-    }
-    const list = this.showcase();
-    this.ai = ((this.ai ?? -1) + 1) % (list.length + 1);
-    this.show(this.ai < list.length ? list[this.ai] : -1);
   }
   setFrame(t) {
     this.t = t;
@@ -848,9 +752,7 @@ function setupRefineExample() {
   const strip = $('.rx-strip', root);
   let d = null;
   let t = 2;
-  let auto = true;
   let phase = null;
-  const T = 8;
   const render = (tt, stage) => {
     t = tt;
     const f = d.frames[t];
@@ -882,18 +784,6 @@ function setupRefineExample() {
     verdict.classList.toggle('show', refined);
     $$('.pt', strip).forEach((b, i) => b.classList.toggle('active', i === t));
   };
-  const play = () => {
-    clearTimeout(phase);
-    if (!auto) return;
-    render(t, 'topk');
-    phase = setTimeout(() => {
-      render(t, 'final');
-      phase = setTimeout(() => {
-        t = (t + 1) % T;
-        play();
-      }, 2200);
-    }, 1400);
-  };
   onVisible(root, async () => {
     d = await getMethod();
     strip.innerHTML =
@@ -903,23 +793,29 @@ function setupRefineExample() {
         .join('');
     $$('.pt', strip).forEach((b) =>
       b.addEventListener('click', () => {
-        auto = false;
         clearTimeout(phase);
         render(+b.dataset.t, 'topk');
         phase = setTimeout(() => render(+b.dataset.t, 'final'), 900);
       }),
     );
-    new IntersectionObserver((es) => {
-      if (es[0].isIntersecting) play();
-      else clearTimeout(phase);
-    }, {threshold: 0.3}).observe(root);
+    render(t, 'final');
   });
 }
 
 export function setupMethod() {
-  setupArch();
-  setupMMB();
-  setupProposals();
-  setupInherit();
-  setupRefine();
+  const init = (section, setup) => {
+    const open = () => {
+      if (!section.open) return;
+      section.removeEventListener('toggle', open);
+      setup();
+    };
+    section.addEventListener('toggle', open);
+    open();
+  };
+  init($('#mod-mmb'), setupMMB);
+  init($('#mod-sqlr'), () => {
+    setupProposals();
+    setupInherit();
+    setupRefine();
+  });
 }

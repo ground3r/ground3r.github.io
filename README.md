@@ -2,16 +2,13 @@
 
 Static GitHub Pages site for **Ground3R: Streaming 3D Referring Expression Segmentation with Recurrent Multimodal Memory**, for <https://ground3r.github.io/>.
 
-## Highlights of this build
+## Page layout
 
-- **Editorial visual system**: Inspired by SuperMimic and LoopViM (`Inter Tight` + `Inter` typography, light gallery palette, floating glass navigation pill with `Explore` menu, conservative hero with title & authors, scroll-scaled device-framed video stage, segmented controls, smooth `.rv` reveals, and reduced-motion support).
-- **Performance for GitHub Pages**:
-  - Zero legacy frameworks (removed Bulma, jQuery, and the 1.1 MB FontAwesome bundle; replaced with lightweight inline SVGs and a single ~20 KB stylesheet).
-  - Pre-compressed `.bin.gz` 3D point clouds and body meshes decoded via native browser `DecompressionStream('gzip')` with live download progress bars and automatic CDN-decoding detection.
-  - Target-preserving background subsampling on oversized streams (`app_*`, `nav_*`, 6-room gallery `g_*`).
-  - Lazy WebGL context creation and visibility-gated `requestAnimationFrame` loops (renderers sleep automatically when scrolled off-screen).
-  - `architecture.webp` and `faststart`-muxed 720p video with `preload="none"`.
-  - Hover prefetching for instant room switching in the Live 3D Demo and Qualitative Comparison.
+The summary leads into a synchronized RGB and 3D viewer. Select a room with the tabs or arrows, or use the room menu on narrow screens. The viewer plays once. With reduced motion enabled, it opens on the reconstructed scene and waits for replay.
+
+The method overview links to the full-resolution diagram. Open either module to inspect individual steps or start playback. The diagrams and their WebGL examples load on demand.
+
+Instrument Sans is served locally under the SIL Open Font License in `static/fonts/`. The summary and expressions use a system serif font. The viewer decompresses point clouds in the browser and loads video on request.
 
 ## Camera-ready examples
 

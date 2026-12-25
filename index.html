@@ -34,13 +34,9 @@
   <title>Ground3R: Streaming 3D Referring Expression Segmentation</title>
   <link rel="icon" type="image/png" href="static/images/favicon.png">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/site.css?v=20261225b">
-  <link rel="preload" as="image" href="static/images/video_poster.jpg" fetchpriority="high">
+  <link rel="preload" href="static/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/css/site.css?v=20261225c">
 
-  <script>document.documentElement.classList.add('js');</script>
   <script type="importmap">
   {
     "imports": {
@@ -49,32 +45,25 @@
     }
   }
   </script>
-  <script type="module" src="static/js/app.js?v=20261225b"></script>
+  <script type="module" src="static/js/app.js?v=20261225c"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Floating glass navigation pill -->
-  <nav class="nav" id="topnav" aria-label="Ground3R navigation">
-    <a class="nav-title" href="#top">Ground<span>3R</span></a>
-    <div class="nav-inline">
-      <a href="#method">Method</a>
-      <a href="#results">Results</a>
-      <a href="#compare">Comparison</a>
-      <a href="#apps">Applications</a>
-    </div>
+  <nav class="nav" aria-label="Page contents">
     <div class="explore">
-      <button class="pill out explore-btn" id="exploreBtn" type="button" aria-expanded="false" aria-controls="exploreMenu">
-        <span>Explore</span>
+      <button class="explore-btn" id="exploreBtn" type="button" aria-expanded="false" aria-controls="exploreMenu">
+        <span>Contents</span>
         <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>
       </button>
       <div class="explore-menu" id="exploreMenu" hidden>
+        <a href="#top">Ground3R</a>
+        <a href="#demo">Interactive demo</a>
         <a href="#video">Overview video</a>
-        <a href="#abstract">Abstract &amp; highlights</a>
-        <a href="#demo">Live 3D demo</a>
-        <a href="#online">Online inference</a>
-        <a href="#task">Task &amp; benchmark</a>
+        <a href="#abstract">Abstract</a>
         <a href="#method">Method</a>
+        <a href="#online">Online inference</a>
+        <a href="#task">StreamRefer</a>
         <a href="#results">Results</a>
         <a href="#compare">Qualitative comparison</a>
         <a href="#more">More results</a>
@@ -82,8 +71,6 @@
         <a href="#BibTeX">BibTeX</a>
       </div>
     </div>
-    <a class="pill out hide-sm" href="#video">Video</a>
-    <a class="pill solid" href="#demo">Live Demo</a>
   </nav>
 
   <button class="scroll-top" id="scrollTopBtn" type="button" title="Scroll to top" aria-label="Scroll to top">
@@ -91,78 +78,102 @@
   </button>
 
   <main id="main">
-    <!-- ===================================================== Hero (conservative title + authors + device-framed video) -->
-    <header class="hero" id="top">
-      <div class="wrap">
-        <h1 class="hero-title">Ground3R: Streaming 3D Referring Expression Segmentation <br class="br-wide">with Recurrent Multimodal Memory</h1>
-        <p class="hero-sub"><strong>ICLR 2027</strong> · Reconstruct the 3D scene and segment the referred object online, one RGB frame at a time, without future frames.</p>
-
-        <ul class="paper-authors" aria-label="Authors">
-          <li>Sihan Dai<sup>1*</sup></li>
-          <li>Changli Wu<sup>1,2*†</sup></li>
-          <li>Jiayi Ji<sup>1‡</sup></li>
-          <li>Xuesong Shi<sup>3</sup></li>
-          <li>Liujuan Cao<sup>1</sup></li>
-        </ul>
-        <div class="paper-affils">
-          <span><sup>1</sup>Xiamen University</span>
-          <span><sup>2</sup>Shanghai Innovation Institute</span>
-          <span><sup>3</sup>Galbot</span>
-        </div>
-        <div class="paper-notes">
-          <span class="nw"><sup>*</sup>Equal contribution</span> &nbsp;·&nbsp;
-          <span class="nw"><sup>†</sup>Project lead</span> &nbsp;·&nbsp;
-          <span class="nw"><sup>‡</sup>Corresponding author</span>
-        </div>
-
-        <div class="hero-links">
-          <a href="#demo" class="btn solid">
-            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.2l6 3.4v6.8L9 15.8l-6-3.4V5.6z"/><path d="M3 5.6L9 9l6-3.4M9 9v6.8"/></svg>
-            <span>Live 3D demo</span>
-          </a>
-          <a href="#video" class="btn">
-            <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M5.5 3.6L14.5 9l-9 5.4z"/></svg>
-            <span>Video (4:13)</span>
-          </a>
-          <!-- TODO: set the arXiv id and GitHub code link once public -->
-          <span class="btn muted-btn" title="Paper link coming soon" aria-disabled="true">
-            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h5.5L14 6v9.5H5z"/><path d="M10.5 2.5V6H14"/></svg>
-            <span>Paper · soon</span>
-          </span>
-          <span class="btn muted-btn" title="Code coming soon" aria-disabled="true">
-            <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 1.8a7.2 7.2 0 00-2.28 14.03c.36.07.49-.16.49-.35v-1.24c-2 .43-2.42-.96-2.42-.96-.33-.83-.8-1.05-.8-1.05-.65-.45.05-.44.05-.44.72.05 1.1.74 1.1.74.64 1.1 1.68.78 2.09.6.06-.46.25-.78.45-.96-1.6-.18-3.28-.8-3.28-3.56 0-.79.28-1.43.74-1.93-.07-.18-.32-.92.07-1.91 0 0 .6-.19 1.98.74a6.9 6.9 0 013.6 0c1.38-.93 1.98-.74 1.98-.74.39.99.14 1.73.07 1.91.46.5.74 1.14.74 1.93 0 2.77-1.68 3.38-3.29 3.55.26.22.49.66.49 1.33v1.98c0 .19.13.42.5.35A7.2 7.2 0 009 1.8z"/></svg>
-            <span>Code · soon</span>
-          </span>
-          <span class="btn muted-btn" title="StreamRefer dataset coming soon" aria-disabled="true">
-            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="9" cy="4.5" rx="5.5" ry="2"/><path d="M3.5 4.5v9c0 1.1 2.46 2 5.5 2s5.5-.9 5.5-2v-9M3.5 9c0 1.1 2.46 2 5.5 2s5.5-.9 5.5-2"/></svg>
-            <span>StreamRefer · soon</span>
-          </span>
-        </div>
+    <header class="hero wrap" id="top">
+      <h1>
+        <span class="wordmark">Ground<span>3R</span></span>
+        Streaming 3D Referring Expression Segmentation<br class="br-wide"> with Recurrent Multimodal Memory
+      </h1>
+      <p class="venue">ICLR 2027</p>
+      <ul class="paper-authors" aria-label="Authors">
+        <li>Sihan Dai<sup>1*</sup></li>
+        <li>Changli Wu<sup>1,2*†</sup></li>
+        <li>Jiayi Ji<sup>1‡</sup></li>
+        <li>Xuesong Shi<sup>3</sup></li>
+        <li>Liujuan Cao<sup>1</sup></li>
+      </ul>
+      <div class="paper-affils">
+        <span><sup>1</sup>Xiamen University</span>
+        <span><sup>2</sup>Shanghai Innovation Institute</span>
+        <span><sup>3</sup>Galbot</span>
+      </div>
+      <div class="paper-notes">
+        <span class="nw"><sup>*</sup>Equal contribution</span>
+        <span class="nw"><sup>†</sup>Project lead</span>
+        <span class="nw"><sup>‡</sup>Corresponding author</span>
       </div>
 
-      <div class="wrap-mid stage-wrap" id="video">
-        <div class="device-frame" id="heroFrame">
-          <div class="video-shell">
-            <video id="main-video" controls playsinline preload="none" poster="static/images/video_poster.jpg">
-              <source src="static/videos/ground3r_video.mp4?v=20261225b" type="video/mp4">
-            </video>
-            <button class="big-play" id="big-play" type="button" aria-label="Play overview video">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.2L19.5 12 7 18.8z"/></svg>
-            </button>
-          </div>
-        </div>
-        <p class="video-caption">Ground3R in 4 minutes 13 seconds: the streaming task, recurrent architecture, benchmark results, and real-world applications (with sound).</p>
+      <div class="hero-links">
+        <a href="#demo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>3D demo</a>
+        <a href="#video"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>Video</a>
+        <a href="#method"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8v4H5v4m7-4h7v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/></svg>Method</a>
+        <a href="#BibTeX"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H7c-2 0-2 1-2 4v2q0 3-3 3 3 0 3 3v2c0 3 0 4 2 4h2M15 3h2c2 0 2 1 2 4v2q0 3 3 3-3 0-3 3v2c0 3 0 4-2 4h-2"/></svg>BibTeX</a>
       </div>
+      <p class="tldr"><strong>TL;DR.</strong> Ground3R reconstructs a 3D scene and segments the object you describe, one RGB frame at a time. It remembers earlier views to tell similar objects apart.</p>
     </header>
 
-    <!-- ===================================================== Abstract + Highlights -->
-    <section class="sec band" id="abstract">
-      <div class="wrap-copy abstract-grid">
-        <div class="sec-head rv" style="margin-bottom:0">
-          <h2>Abstract</h2>
+    <section id="demo" class="wrap" aria-label="Interactive 3D demo">
+      <div class="scene-picker">
+        <button id="prev-room" aria-label="Previous room">‹</button>
+        <div id="demo-scenes" role="group" aria-label="Room"></div>
+        <select id="room-select" aria-label="Choose a room"></select>
+        <button id="next-room" aria-label="Next room">›</button>
+      </div>
+      <div class="demo-grid">
+        <div class="demo-input">
+          <div class="input-heading">RGB input</div>
+          <div class="rgb-card">
+            <img id="demo-rgb" alt="Current RGB input frame" decoding="async">
+            <div id="demo-mask" class="mask"></div>
+          </div>
+          <div id="demo-status" class="status"></div>
+          <div id="demo-track" class="track" aria-hidden="true"></div>
+          <div id="demo-exprs" class="chips" role="group" aria-label="Target object"></div>
+          <div id="demo-text"></div>
         </div>
-        <div class="abstract-body rv" data-delay="1">
-          <p>
+        <div class="demo-output">
+          <div class="input-heading">3D reconstruction &amp; segmentation</div>
+          <div id="demo-canvas" class="canvas-box">
+            <div id="demo-loading" class="loading show" role="status">
+              <span id="demo-loading-text">Loading scene…</span>
+              <div class="loading-bar"><i id="demo-loading-bar"></i></div>
+            </div>
+            <div class="canvas-hint">Drag to orbit · Scroll to zoom</div>
+          </div>
+        </div>
+      </div>
+      <div class="player">
+        <button id="demo-play" class="pbtn" type="button">Play</button>
+        <input id="demo-slider" type="range" min="0" max="1" step="0.001" value="0" aria-label="Stream timeline">
+        <span id="demo-counter" class="counter">frame 1 / 1</span>
+        <select id="demo-speed" title="Playback speed" aria-label="Playback speed">
+          <option value="2">Slow</option>
+          <option value="3.5" selected>Normal</option>
+          <option value="7">Fast</option>
+        </select>
+        <button id="demo-reset" class="pbtn ghost" type="button" title="Reset view" aria-label="Reset camera view"></button>
+      </div>
+      <p class="fineprint">Select a room and drag to rotate the scene. Each frame shows Ground3R’s streaming predictions on ScanNet.</p>
+    </section>
+
+    <section class="sec wrap-mid" id="video">
+      <div class="sec-head"><h2>Overview video</h2></div>
+      <div class="video-shell">
+        <video id="main-video" controls playsinline preload="none" poster="static/images/video_poster.jpg">
+          <source src="static/videos/ground3r_video.mp4?v=20261225b" type="video/mp4">
+        </video>
+        <button class="big-play" id="big-play" type="button" aria-label="Play overview video">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.2L19.5 12 7 18.8z"/></svg>
+        </button>
+      </div>
+      <p class="video-caption">From a single RGB frame to a full scene, including the method, experiments and applications (4 min 13 s).</p>
+    </section>
+
+    <section class="sec" id="abstract">
+      <div class="wrap-copy">
+        <details class="paper-abstract">
+          <summary>Abstract</summary>
+          <div class="abstract-body">
+            <p>
             3D referring expression segmentation (3D-RES) aims to segment objects described by natural language in 3D scenes.
             Existing methods typically rely on preconstructed point clouds or offline collections of RGB images, limiting their applicability to embodied agents that explore unfamiliar scenes through streaming observations.
             We target <b>streaming 3D referring expression segmentation (Stream3D-RES)</b> from a causal RGB video stream: given an incoming observation at time <i>t</i> and a language instruction, the model recurrently updates both 3D scene geometry and target segmentation predictions.
@@ -173,170 +184,34 @@
             Query features are transferred across views through 3D centroid matching, while explicit target-visibility prediction enables empty masks when the target is absent.
             We further construct <b>StreamRefer</b>, a benchmark covering four target-visibility patterns and three observation lengths.
             Extensive experiments demonstrate that Ground3R achieves state-of-the-art performance among online models, substantially outperforming causal 3D baselines and 2D-lifting alternatives across all visibility patterns.
-          </p>
-        </div>
-
-        <div class="metric-strip rv" data-delay="2">
-          <div class="metric-item accent">
-            <div class="num"><span class="count" data-to="128">128</span><small>ms</small></div>
-            <div class="lbl">Per-frame latency on one RTX 3090</div>
+            </p>
           </div>
-          <div class="metric-item accent">
-            <div class="num"><span class="count" data-to="41.5" data-dec="1">41.5</span></div>
-            <div class="lbl">Online Global mIoU (+4.5 vs. MVGGT-streaming)</div>
-          </div>
-          <div class="metric-item">
-            <div class="num"><span class="count" data-to="24">24</span>×</div>
-            <div class="lbl">Faster than prefix re-processing at frame 32</div>
-          </div>
-          <div class="metric-item">
-            <div class="num">0</div>
-            <div class="lbl">Future frames accessed at any step</div>
-          </div>
-        </div>
+        </details>
       </div>
     </section>
-
-    <!-- ===================================================== Live 3D Demo -->
-    <section class="sec" id="demo">
-      <div class="wrap">
-        <div class="sec-head rv">
-          <h2>Live streaming 3D demo</h2>
-          <p class="sec-sub">Pick a room and an expression. Frames stream in one by one: each new view is reconstructed and added to the scene, while the referred object is segmented from that view plus memory of the past.</p>
-        </div>
-        <div class="surface rv">
-          <div class="demo-grid">
-            <div class="demo-main">
-              <div id="demo-canvas" class="canvas-box">
-                <div id="demo-loading" class="loading">
-                  <span id="demo-loading-text">Loading scene…</span>
-                  <div class="loading-bar"><i id="demo-loading-bar"></i></div>
-                </div>
-                <div class="canvas-hint">Drag to orbit · Scroll to zoom</div>
-              </div>
-              <div class="player">
-                <button id="demo-play" class="pbtn" type="button">Pause</button>
-                <input id="demo-slider" type="range" min="0" max="1" step="0.001" value="0" aria-label="Stream timeline">
-                <span id="demo-counter" class="counter">frame 1 / 1</span>
-                <select id="demo-speed" title="Playback speed" aria-label="Playback speed">
-                  <option value="2">Slow</option>
-                  <option value="3.5" selected>Normal</option>
-                  <option value="7">Fast</option>
-                </select>
-                <button id="demo-reset" class="pbtn ghost" type="button" title="Reset view" aria-label="Reset camera view"></button>
-              </div>
-            </div>
-            <aside class="demo-side">
-              <div class="side-label">Room</div>
-              <div id="demo-scenes" class="chips"></div>
-              <div class="side-label">Referring expression</div>
-              <div id="demo-exprs" class="chips"></div>
-              <div id="demo-text" class="expr-text"></div>
-              <div class="side-label">Current RGB input</div>
-              <div class="rgb-card">
-                <img id="demo-rgb" alt="Current RGB input frame" decoding="async">
-                <div id="demo-mask" class="mask"></div>
-              </div>
-              <div id="demo-status" class="status"></div>
-              <div class="side-label">
-                <span>Output per frame</span>
-                <span class="legend"><i class="lg on"></i>mask <i class="lg"></i>empty</span>
-              </div>
-              <div id="demo-track" class="track"></div>
-            </aside>
-          </div>
-          <p class="fineprint">Every point and mask comes directly from Ground3R's streaming outputs on ScanNet validation scenes (gzip-compressed and subsampled for fast web playback). Nothing is post-processed with future frames.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================== Online Inference -->
-    <section class="sec band" id="online">
-      <div class="wrap-mid">
-        <div class="sec-head rv">
-          <h2>Constant-cost online inference</h2>
-          <p class="sec-sub">Offline 3D grounding waits for the complete scan. Causal variants of offline models answer at every step but recompute everything seen so far. Ground3R carries a recurrent memory and object queries forward so every new frame costs the same.</p>
-        </div>
-        <div id="online-timeline" class="timeline rv"></div>
-        <div class="tl-legend rv">
-          <span><i class="lg-work"></i>Computation at this step</span>
-          <span><i class="lg-out"></i>3D mask available for this frame</span>
-        </div>
-
-        <div class="latency-box rv">
-          <div class="latency-head">
-            <b>Time to output the 32nd frame</b> after 31 frames have been observed <span class="muted">(RTX 3090, real-time playback)</span>
-          </div>
-          <div id="latency"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================== Task & Benchmark -->
-    <section class="sec" id="task">
-      <div class="wrap">
-        <div class="sec-head rv">
-          <h2>Task and StreamRefer benchmark</h2>
-        </div>
-        <div class="task-grid rv">
-          <div class="task-text">
-            <div class="formula">f( 𝓘<sub>≤t</sub>, <span class="c-ours">e</span> ) ⟼ ( S<sub>t</sub>, <span class="c-ours">M<sub>t</sub></span> ),&nbsp; t = 1, …, T</div>
-            <p>In <b>streaming 3D referring expression segmentation (Stream3D-RES)</b>, as each RGB image <i>I<sub>t</sub></i> arrives the model outputs its 3D point cloud <i>S<sub>t</sub></i> in a shared scene frame and a 3D mask <i>M<sub>t</sub></i> of the object described by expression <i>e</i>, using <b>only the frames observed so far</b>. When the target is out of view, the correct output is an empty mask.</p>
-            <p>Grounding is hard online: look-alike objects compete, the context that identifies the target may only have been visible earlier, and the target itself leaves and re-enters the view.</p>
-            <div class="quote">“it is a <b class="c-ours">blue couch</b>. the blue couch sits between two round tables next to the right wall in the room.”</div>
-            <div id="ch-cards"></div>
-          </div>
-          <div class="task-3d">
-            <div id="ch-canvas" class="canvas-box">
-              <div class="loading"><span>Loading illustration…</span><div class="loading-bar"><i></i></div></div>
-              <div id="ch-marks" class="marks"></div>
-            </div>
-            <div class="under-canvas">
-              <span id="ch-status" class="status"></span>
-              <button id="ch-auto" class="auto-btn" type="button"></button>
-            </div>
-          </div>
-        </div>
-
-        <div class="bench rv">
-          <div class="bench-stats">
-            <div><div class="num"><span class="count" data-to="7835">7,835</span></div><div class="lbl">Expression-episode pairs</div></div>
-            <div><div class="num"><span class="count" data-to="138">138</span></div><div class="lbl">ScanNet scenes</div></div>
-            <div><div class="num">8 · 16 · 32</div><div class="lbl">Frames per episode</div></div>
-            <div><div class="num">4</div><div class="lbl">Target-visibility patterns</div></div>
-          </div>
-          <div id="patterns" class="patterns"></div>
-          <p class="fineprint">StreamRefer is built from ScanRefer expressions and ScanNet RGB sequences. Blue cells indicate frames in which the referred object is visible.</p>
-        </div>
-      </div>
-    </section>
-
     <!-- ===================================================== Method -->
-    <section class="sec band" id="method">
+    <section class="sec" id="method">
       <div class="wrap">
-        <div class="sec-head rv">
+        <div class="sec-head">
           <h2>How Ground3R works</h2>
-          <p class="sec-sub">A frozen streaming geometry backbone (CUT3R) reconstructs every view. Two modules add language grounding on top, and both carry state from frame to frame.</p>
+          <p class="sec-sub">CUT3R reconstructs each view. A recurrent memory keeps track of the description and earlier observations. Spatial queries link objects across frames and predict a mask when the target is visible.</p>
         </div>
 
-        <div id="arch-tour" class="surface arch-tour rv">
-          <div id="arch-tabs" class="chips segmented arch-tabs"></div>
-          <div id="arch-view" class="arch-view">
-            <div id="arch-canvas" class="arch-canvas">
-              <picture>
-                <source srcset="static/images/architecture.webp?v=20261225b" type="image/webp">
-                <img src="static/images/architecture.png?v=20261225b" alt="Ground3R architecture diagram" loading="lazy" decoding="async">
-              </picture>
-              <div id="arch-spot" class="arch-spot"></div>
-            </div>
-          </div>
-          <div id="arch-cap" class="arch-cap"></div>
-        </div>
+        <figure class="architecture">
+          <a href="static/images/architecture.png" target="_blank" rel="noopener" aria-label="Open the full-resolution architecture diagram in a new tab">
+            <picture>
+              <source srcset="static/images/architecture.webp" type="image/webp">
+              <img src="static/images/architecture.png" width="2800" height="1500" alt="CUT3R reconstructs each view. Language-conditioned memory and spatial queries guide mask and visibility prediction." loading="lazy" decoding="async">
+            </picture>
+          </a>
+          <figcaption>Select the diagram to open the full-resolution image.</figcaption>
+        </figure>
 
         <!-- Module 1 -->
-        <div class="surface rv" id="mod-mmb">
+        <details class="method-detail" id="mod-mmb">
+          <summary>Multimodal memory</summary>
           <div class="mod-head">
-            <h3><span class="mod-no">Module 1</span>Multimodal Memory Branch</h3>
+            <h3>Memory updates across views</h3>
             <button id="mmb-auto" class="auto-btn" type="button"></button>
           </div>
           <p class="mod-lead">A language-conditioned recurrent state runs alongside the frozen backbone. In each of four stages the current view writes into it and reads historical context back, so what was seen earlier stays available.</p>
@@ -374,18 +249,16 @@
               </div>
             </div>
           </div>
-        </div>
+        </details>
 
         <!-- Module 2 -->
-        <div class="surface rv" id="mod-sqlr">
-          <div class="mod-head">
-            <h3><span class="mod-no">Module 2</span>Spatial Query Localization and Refinement</h3>
-          </div>
-          <p class="mod-lead">Language-independent object proposals from spatial queries, carried across views by 3D centroid matching, then refined with the expression including the option to output an empty mask when absent.</p>
+        <details class="method-detail" id="mod-sqlr">
+          <summary>Spatial queries and refinement</summary>
+          <p class="mod-lead">Spatial queries propose objects before the model reads the description. Ground3R matches their 3D centers across views, then uses the description to refine the mask or return an empty one.</p>
 
           <div class="sub-block">
             <div class="sub-head">
-              <h4><span class="sub-no">2a</span>Object proposals from spatial queries</h4>
+              <h4><span class="sub-no">1</span>Object proposals from spatial queries</h4>
               <button id="prop-auto" class="auto-btn" type="button"></button>
             </div>
             <div class="prop-grid">
@@ -410,7 +283,7 @@
 
           <div class="sub-block">
             <div class="sub-head">
-              <h4><span class="sub-no">2b</span>3D query inheritance</h4>
+              <h4><span class="sub-no">2</span>3D query inheritance</h4>
               <button id="inh-auto" class="auto-btn" type="button"></button>
             </div>
             <div class="inh-grid">
@@ -440,7 +313,7 @@
 
           <div class="sub-block">
             <div class="sub-head">
-              <h4><span class="sub-no">2c</span>Language-guided refinement and target visibility</h4>
+              <h4><span class="sub-no">3</span>Language-guided refinement and target visibility</h4>
               <button id="ref-auto" class="auto-btn" type="button"></button>
             </div>
             <div id="ref-dg" class="dg-host"></div>
@@ -469,6 +342,68 @@
               </div>
             </div>
           </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================================================== Online Inference -->
+    <section class="sec band" id="online">
+      <div class="wrap-mid">
+        <div class="sec-head">
+          <h2>Constant-cost online inference</h2>
+          <p class="sec-sub">Offline 3D grounding waits for the complete scan. Causal variants of offline models answer at every step but recompute everything seen so far. Ground3R carries a recurrent memory and object queries forward so every new frame costs the same.</p>
+        </div>
+        <div id="online-timeline" class="timeline"></div>
+        <button type="button" id="timeline-replay" class="auto-btn">Play eight frames</button>
+        <div class="tl-legend">
+          <span><i class="lg-work"></i>Computation at this step</span>
+          <span><i class="lg-out"></i>3D mask available for this frame</span>
+        </div>
+
+        <div class="latency-box">
+          <div class="latency-head">
+            <b>Time to output the 32nd frame</b> after 31 frames have been observed <span class="muted">(RTX 3090)</span>
+          </div>
+          <div id="latency"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== Task & Benchmark -->
+    <section class="sec" id="task">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Task and StreamRefer benchmark</h2>
+        </div>
+        <div class="task-grid">
+          <div class="task-text">
+            <div class="formula">f( 𝓘<sub>≤t</sub>, <span class="c-ours">e</span> ) ⟼ ( S<sub>t</sub>, <span class="c-ours">M<sub>t</sub></span> ),&nbsp; t = 1, …, T</div>
+            <p>In <b>streaming 3D referring expression segmentation (Stream3D-RES)</b>, as each RGB image <i>I<sub>t</sub></i> arrives the model outputs its 3D point cloud <i>S<sub>t</sub></i> in a shared scene frame and a 3D mask <i>M<sub>t</sub></i> of the object described by expression <i>e</i>, using <b>only the frames observed so far</b>. When the target is out of view, the correct output is an empty mask.</p>
+            <p>Grounding is hard online: look-alike objects compete, the context that identifies the target may only have been visible earlier, and the target itself leaves and re-enters the view.</p>
+            <div class="quote">“it is a <b class="c-ours">blue couch</b>. the blue couch sits between two round tables next to the right wall in the room.”</div>
+            <div id="ch-cards"></div>
+          </div>
+          <div class="task-3d">
+            <div id="ch-canvas" class="canvas-box">
+              <div class="loading"><span>Loading illustration…</span><div class="loading-bar"><i></i></div></div>
+              <div id="ch-marks" class="marks"></div>
+            </div>
+            <div class="under-canvas">
+              <span id="ch-status" class="status"></span>
+              <button id="ch-auto" class="auto-btn" type="button"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bench">
+          <div class="bench-stats">
+            <div><div class="num"><span class="count" data-to="7835">7,835</span></div><div class="lbl">Expression-episode pairs</div></div>
+            <div><div class="num"><span class="count" data-to="138">138</span></div><div class="lbl">ScanNet scenes</div></div>
+            <div><div class="num">8 · 16 · 32</div><div class="lbl">Frames per episode</div></div>
+            <div><div class="num">4</div><div class="lbl">Target-visibility patterns</div></div>
+          </div>
+          <div id="patterns" class="patterns"></div>
+          <p class="fineprint">StreamRefer is built from ScanRefer expressions and ScanNet RGB sequences. Blue cells indicate frames in which the referred object is visible.</p>
         </div>
       </div>
     </section>
@@ -476,12 +411,12 @@
     <!-- ===================================================== Results -->
     <section class="sec" id="results">
       <div class="wrap-mid">
-        <div class="sec-head rv">
+        <div class="sec-head">
           <h2>Results on StreamRefer</h2>
-          <p class="sec-sub">Global mIoU on StreamRefer by target-visibility pattern and episode length. Ground3R is the strongest online method across every visibility pattern.</p>
+          <p class="sec-sub">Global mIoU on StreamRefer by target-visibility pattern and episode length. Ground3R scores 41.5 overall, 4.5 points above MVGGT-streaming. Processing frame 32 takes 128 ms on one RTX 3090.</p>
         </div>
 
-        <div class="surface rv">
+        <div class="surface">
           <div class="res-controls">
             <div id="res-pattern" class="chips segmented"></div>
             <div id="res-length" class="chips segmented small"></div>
@@ -491,7 +426,7 @@
           <div id="res-note" class="fineprint"></div>
         </div>
 
-        <div class="table-wrap rv">
+        <div class="table-wrap">
           <table class="res-table">
             <thead>
               <tr>
@@ -521,7 +456,7 @@
           <p class="fineprint">Global mIoU (%) on StreamRefer. Bold / underline: best / second-best online result. Time: per-frame inference after 31 observed frames.</p>
         </div>
 
-        <div class="ablations rv">
+        <div class="ablations">
           <div>
             <h4>Core components</h4>
             <div class="mini-bars">
@@ -549,11 +484,11 @@
     <!-- ===================================================== Qualitative Comparison -->
     <section class="sec band" id="compare">
       <div class="wrap">
-        <div class="sec-head rv">
+        <div class="sec-head">
           <h2>Qualitative comparison</h2>
           <p class="sec-sub">All online methods receive the same RGB frames in the same order. Each method's per-frame masks are shown on the same reconstruction to compare grounding directly. Drag to rotate all four views together.</p>
         </div>
-        <div class="surface rv">
+        <div class="surface">
           <div class="cmp-grid">
             <div class="cmp-main">
               <div id="cmp-canvas" class="canvas-box tall">
@@ -582,11 +517,11 @@
     <!-- ===================================================== More Results -->
     <section class="sec" id="more">
       <div class="wrap">
-        <div class="sec-head rv">
+        <div class="sec-head">
           <h2>More results</h2>
         </div>
 
-        <div class="surface more-block rv">
+        <div class="surface more-block">
           <h3 class="more-title">Many expressions, one stream</h3>
           <p class="more-lead">Each expression is a separate streaming run over the same RGB frames, shown together here. Click a target to read its expression, or click again to hide it.</p>
           <div class="multi-grid">
@@ -611,7 +546,7 @@
           </div>
         </div>
 
-        <div class="surface more-block rv">
+        <div class="surface more-block">
           <h3 class="more-title">Out of view, back in view</h3>
           <p class="more-lead">Ground3R predicts at every frame whether the referred object is visible. Below is its visibility score p<sub>t</sub> over a full stream; below 0.5 it outputs an empty mask. Hover or tap the chart to inspect any frame.</p>
           <div id="vis" class="vis">
@@ -627,7 +562,7 @@
           </div>
         </div>
 
-        <div class="surface more-block rv">
+        <div class="surface more-block">
           <h3 class="more-title">Six rooms, streamed together</h3>
           <p class="more-lead">Six ScanNet validation rooms streamed side by side; each tile can be dragged to orbit. Inset shows the current RGB input and Ground3R's mask.</p>
           <div id="gallery" class="gallery"></div>
@@ -642,12 +577,12 @@
     <!-- ===================================================== Applications -->
     <section class="sec band" id="apps">
       <div class="wrap">
-        <div class="sec-head rv">
+        <div class="sec-head">
           <h2>Real-world applications</h2>
           <p class="sec-sub">Ground3R starts from Human3R's pretrained weights, so the same streaming model also predicts people as body meshes. Two real-world recordings replayed directly from saved model outputs.</p>
         </div>
 
-        <div class="surface rv" id="app-glasses">
+        <div class="surface" id="app-glasses">
           <div class="mod-head">
             <h3><span class="mod-no">Smart glasses</span>The room, the people, and the object you ask for</h3>
             <button id="gl-reset" class="pbtn ghost" type="button" title="Reset view" aria-label="Reset camera view"></button>
@@ -675,7 +610,7 @@
           <p class="fineprint">Input: <a href="https://www.projectaria.com/datasets/gen2pilot/" target="_blank" rel="noopener noreferrer">Aria Gen 2 Pilot Dataset</a> (Meta), CC BY-NC 4.0; selected excerpts at 5 fps. Target masks are the model's own; body meshes: SMPL-X from the model's Human3R-initialised human head. For display, people are tracked and smoothed, short-lived detections are hidden, targets are drawn from recent frames, and scene points are filtered for confidence, spatial support and agreement with earlier frames.</p>
         </div>
 
-        <div class="surface rv" id="app-robot">
+        <div class="surface" id="app-robot">
           <div class="mod-head">
             <h3><span class="mod-no">Embodied AI</span>Find it, then go to it</h3>
             <button id="rb-auto" class="auto-btn" type="button"></button>
@@ -716,7 +651,8 @@
     <!-- ===================================================== BibTeX -->
     <section class="sec" id="BibTeX">
       <div class="wrap">
-        <div class="bib rv">
+        <p class="release-note">Links to the paper, code and StreamRefer dataset will appear here when available.</p>
+        <div class="bib">
           <div class="bib-head">
             <h2>BibTeX</h2>
             <button class="copy-btn" id="copyBibBtn" type="button">Copy</button>

@@ -208,7 +208,7 @@ export function buildDiagram(host, {w: w0, h: h0, items, minScale = 0.55, pad = 
 }
 
 /**
- * Numbered step cards (as in the video) that drive a diagram. Auto-advances while visible;
+ * Numbered step cards (as in the video) that drive a diagram. Advances on request;
  * clicking a card jumps to it and pauses auto-play.
  */
 export function stepPlayer(root, {cards, onStep, interval = 4200, hold = 7000, vertical = false, toggle}) {
@@ -224,7 +224,7 @@ export function stepPlayer(root, {cards, onStep, interval = 4200, hold = 7000, v
     .join('');
   const btns = [...root.querySelectorAll('.scard')];
   let cur = -1;
-  let auto = true;
+  let auto = false;
   let visible = false;
   let timer = null;
   const set = (k) => {
@@ -267,7 +267,7 @@ export function stepPlayer(root, {cards, onStep, interval = 4200, hold = 7000, v
     }),
   );
   if (toggle) {
-    toggle.innerHTML = `${icon('pause')} Pause`;
+    toggle.innerHTML = `${icon('play')} Auto-play`;
     toggle.addEventListener('click', () => setAuto(!auto));
   }
   new IntersectionObserver(

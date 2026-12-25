@@ -1,5 +1,5 @@
 // Task illustration and "More results": native viewers and charts built from Ground3R's streaming outputs.
-import {stepPlayer} from './diagram.js?v=20261211';
+import {stepPlayer} from './diagram.js?v=20261225c';
 import {icon} from './icons.js?v=20261211';
 import {GalleryViewer, loadMeta, loadScene, pad, StreamViewer, THREE} from './viewer.js?v=20261211';
 

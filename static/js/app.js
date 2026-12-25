@@ -1,8 +1,8 @@
-import {setupApps} from './apps.js?v=20261211';
+import {setupApps} from './apps.js?v=20261225c';
 import {icon} from './icons.js?v=20261211';
-import {setupMethod} from './method.js?v=20261225b';
-import {setupMore} from './more.js?v=20261211';
-import {applyHighlights, CompareViewer, prefetchScene, StreamViewer} from './viewer.js?v=20261211';
+import {setupMethod} from './method.js?v=20261225c';
+import {setupMore} from './more.js?v=20261225c';
+import {applyHighlights, CompareViewer, loadScene, prefetchScene, setBoxLoading, StreamViewer} from './viewer.js?v=20261211';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -51,6 +51,7 @@ function setupDemo() {
   playBtn.innerHTML = `${icon('play')}<span>Play</span>`;
 
   const viewer = new StreamViewer(canvasBox, {
+    autoRotate: false,
     onFrame: (i, s) => {
       if (!sc) return;
       slider.value = s;
@@ -94,27 +95,60 @@ function setupDemo() {
     viewer.setStream(viewer.stream);
   }
 
+  const rooms = $('#demo-scenes');
+  const roomSelect = $('#room-select');
+  roomSelect.innerHTML = SCENES.map((s) => `<option value="${s.name}">${s.label}</option>`).join('');
+  roomSelect.addEventListener('change', () => selectScene(roomSelect.value));
+  let requested = null;
   async function selectScene(name) {
+    requested = name;
+    roomSelect.value = name;
+    setBoxLoading(canvasBox, true);
     viewer.pause();
-    $$('#demo-scenes .chip').forEach((c) => c.classList.toggle('active', c.dataset.name === name));
-    sc = await viewer.load(name);
+    $$('.room', rooms).forEach((c) => {
+      const active = c.dataset.name === name;
+      c.classList.toggle('active', active);
+      c.setAttribute('aria-pressed', String(active));
+      if (active) rooms.scrollLeft = c.offsetLeft - rooms.offsetLeft - (rooms.clientWidth - c.offsetWidth) / 2;
+    });
+    try {
+      await loadScene(name, {onProgress: (progress) => {
+        if (requested === name) setBoxLoading(canvasBox, true, progress);
+      }});
+      if (requested !== name) return;
+      sc = null;
+      sc = await viewer.load(name);
+    } catch (error) {
+      console.error(error);
+      if (requested === name) setBoxLoading(canvasBox, true, 0, 'Scene unavailable. Try another room or reload the page.');
+      return;
+    }
     slider.max = sc.meta.T - 1 + 0.999;
     exprBox.innerHTML = sc.meta.exprs
       .map((e, k) => `<button class="chip expr" type="button" data-k="${k}" style="--c:${EXPR_COLORS[k]}"><span class="sw"></span>${e.label}</button>`)
       .join('');
     $$('.chip', exprBox).forEach((c) => c.addEventListener('click', () => selectExpr(+c.dataset.k)));
+    if (reduceMotion.matches) viewer.setStream(+slider.max);
     selectExpr(0);
-    lastFrame = -1;
-    viewer.setStream(0);
-    viewer.play();
-    playBtn.innerHTML = `${icon('pause')}<span>Pause</span>`;
+    if (reduceMotion.matches) {
+      playBtn.innerHTML = `${icon('redo')}<span>Replay</span>`;
+    } else {
+      viewer.play();
+      playBtn.innerHTML = `${icon('pause')}<span>Pause</span>`;
+    }
   }
 
-  $('#demo-scenes').innerHTML = SCENES.map((s) => `<button class="chip" type="button" data-name="${s.name}">${s.label}</button>`).join('');
-  $$('#demo-scenes .chip').forEach((c) => {
+  rooms.innerHTML = SCENES.map((s) => `<button class="room" type="button" data-name="${s.name}">${s.label}</button>`).join('');
+  $$('.room', rooms).forEach((c) => {
     c.addEventListener('click', () => selectScene(c.dataset.name));
     c.addEventListener('pointerenter', () => prefetchScene(c.dataset.name), {once: true});
   });
+  function moveRoom(delta) {
+    const index = SCENES.findIndex((s) => s.name === requested);
+    selectScene(SCENES[(index + delta + SCENES.length) % SCENES.length].name);
+  }
+  $('#prev-room').addEventListener('click', () => moveRoom(-1));
+  $('#next-room').addEventListener('click', () => moveRoom(1));
 
   playBtn.addEventListener('click', () => {
     if (viewer.playing) {
@@ -133,16 +167,7 @@ function setupDemo() {
   resetBtn.addEventListener('click', () => viewer.resetView());
   $('#demo-speed').addEventListener('change', (e) => (viewer.speed = +e.target.value));
 
-  const io = new IntersectionObserver(
-    (es) => {
-      if (es[0].isIntersecting) {
-        io.disconnect();
-        selectScene('lounge');
-      }
-    },
-    {rootMargin: '500px'},
-  );
-  io.observe(root);
+  selectScene('lounge');
 }
 
 /* ------------------------------------------------------------------ qualitative comparison */
@@ -206,9 +231,12 @@ function setupCompare() {
     slider.max = sc.meta.T - 1 + 0.999;
     text.innerHTML = `“${highlightText(sc.meta.text, sc.meta.label, '#0071e3')}”`;
     last = -1;
-    viewer.setStream(0);
-    viewer.play();
-    playBtn.innerHTML = `${icon('pause')}<span>Pause</span>`;
+    viewer.setStream(reduceMotion.matches ? +slider.max : 0);
+    if (reduceMotion.matches) viewer.onEnd();
+    else {
+      viewer.play();
+      playBtn.innerHTML = `${icon('pause')}<span>Pause</span>`;
+    }
   }
 
   $('#cmp-cases').innerHTML = CASES.map((c, k) => `<button class="chip" type="button" data-k="${k}">${c.label}</button>`).join('');
@@ -264,12 +292,8 @@ function setupTimeline() {
         </div>`,
       )
       .join('')}`;
-  let t = 0;
-  let running = false;
-  let timer = 0;
-  const step = () => {
-    if (!running) return;
-    const cur = t % (N + 2);
+  let timer;
+  const draw = (cur) => {
     rows.forEach((r) => {
       $$(`.tl-row.${r.key} .tl-cell`, root).forEach((cell, i) => {
         const arrived = i <= cur;
@@ -292,22 +316,18 @@ function setupTimeline() {
         out.classList.toggle('on', o);
       });
     });
-    t++;
-    timer = setTimeout(step, 900);
   };
-  new IntersectionObserver((es) => {
-    const vis = es[0].isIntersecting;
-    if (vis && !running) {
-      running = true;
-      step();
-    } else if (!vis) {
-      running = false;
-      clearTimeout(timer);
-    }
-  }).observe(root);
+  draw(N - 1);
+  $('#timeline-replay').addEventListener('click', () => {
+    clearTimeout(timer);
+    const step = (i) => {
+      draw(i);
+      if (i < N) timer = setTimeout(() => step(i + 1), 750);
+    };
+    step(0);
+  });
 }
 
-/* ------------------------------------------------------------------ real-time latency animation (visibility-gated rAF) */
 function setupLatency() {
   const root = $('#latency');
   if (!root) return;
@@ -329,35 +349,10 @@ function setupLatency() {
     )
     .join('');
   const fills = $$('.fill', root);
-  const t0 = performance.now();
-  let on = false;
-  let rafId = 0;
-  const tick = (now) => {
-    rafId = 0;
-    if (!on) return;
-    const t = now - t0;
-    lanes.forEach((l, i) => {
-      const k = (t % (l.ms + 60)) / l.ms;
-      fills[i].style.width = `${Math.min(1, k) * 100}%`;
-      fills[i].classList.toggle('done', k >= 1);
-    });
-    rafId = requestAnimationFrame(tick);
-  };
-  new IntersectionObserver((es) => {
-    on = es[0].isIntersecting;
-    if (on && !rafId) {
-      if (reduceMotion.matches) {
-        lanes.forEach((l, i) => {
-          fills[i].style.width = `${(l.ms / 3112.3) * 100}%`;
-        });
-      } else {
-        rafId = requestAnimationFrame(tick);
-      }
-    } else if (!on && rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
-  }).observe(root);
+  const max = Math.max(...lanes.map((l) => l.ms));
+  lanes.forEach((lane, i) => {
+    fills[i].style.width = `${100 * lane.ms / max}%`;
+  });
 }
 
 /* ------------------------------------------------------------------ results explorer */
@@ -454,7 +449,7 @@ function setupPatterns() {
   new IntersectionObserver((es) => es[0].isIntersecting && root.classList.add('play'), {threshold: 0.25}).observe(root);
 }
 
-/* ------------------------------------------------------------------ Chrome: nav pill, explore menu, video frame scroll motion, reveals, counters, BibTeX */
+/* ------------------------------------------------------------------ Video, contents and BibTeX */
 function setupChrome() {
   // Video big play button
   const vid = $('#main-video');
@@ -468,7 +463,7 @@ function setupChrome() {
     vid.addEventListener('ended', () => big.classList.remove('hide'));
   }
 
-  // Explore dropdown pill (SuperMimic pattern)
+  // Table of contents
   const expBtn = $('#exploreBtn');
   const expMenu = $('#exploreMenu');
   if (expBtn && expMenu) {
@@ -494,95 +489,18 @@ function setupChrome() {
     });
   }
 
-  // Nav elevation + scroll-to-top + SuperMimic scroll-linked frame scale
-  const nav = $('#topnav');
   const topBtn = $('#scrollTopBtn');
-  const heroFrame = $('#heroFrame');
-  let ticking = false;
-  const onScrollPaint = () => {
-    ticking = false;
-    const sy = window.scrollY;
-    if (nav) nav.classList.toggle('scrolled', sy > 24);
-    if (topBtn) topBtn.classList.toggle('visible', sy > 420);
-    if (heroFrame && !reduceMotion.matches) {
-      const r = heroFrame.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      const p = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.72)));
-      heroFrame.style.transform = `scale(${(0.955 + 0.045 * p).toFixed(4)})`;
-    }
+  const updateTop = () => topBtn.classList.toggle('visible', window.scrollY > 420);
+  window.addEventListener('scroll', updateTop, {passive: true});
+  updateTop();
+  topBtn.addEventListener('click', () => window.scrollTo({top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth'}));
+  const openSection = () => {
+    if (location.hash === '#abstract') $('.paper-abstract').open = true;
+    if (['#mod-mmb', '#mod-sqlr'].includes(location.hash)) $(location.hash).open = true;
   };
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(onScrollPaint);
-      }
-    },
-    {passive: true},
-  );
-  window.addEventListener('resize', onScrollPaint);
-  onScrollPaint();
-
-  if (topBtn) {
-    topBtn.addEventListener('click', () => window.scrollTo({top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth'}));
-  }
-
-  // Highlight active section link in top nav
-  const navLinks = $$('.nav-inline a');
-  const navTargets = navLinks.map((a) => ({a, el: $(a.getAttribute('href'))})).filter((x) => x.el);
-  if (navTargets.length) {
-    const navObs = new IntersectionObserver(
-      (es) => {
-        es.forEach((e) => {
-          if (e.isIntersecting) {
-            const id = `#${e.target.id}`;
-            navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === id));
-          }
-        });
-      },
-      {rootMargin: '-35% 0px -55% 0px'},
-    );
-    navTargets.forEach((x) => navObs.observe(x.el));
-  }
-
-  // SuperMimic scroll reveal (.rv)
-  const rvObs = new IntersectionObserver(
-    (es) => {
-      es.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add('in');
-          rvObs.unobserve(e.target);
-        }
-      });
-    },
-    {threshold: 0, rootMargin: '0px 0px -40px 0px'},
-  );
-  $$('.rv').forEach((el) => rvObs.observe(el));
-
-  // Count-up numbers
-  const cio = new IntersectionObserver((es) =>
-    es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      cio.unobserve(e.target);
-      const el = e.target;
-      const to = parseFloat(el.dataset.to);
-      const dec = +(el.dataset.dec || 0);
-      if (reduceMotion.matches) {
-        el.textContent = dec ? to.toFixed(dec) : Math.round(to).toLocaleString('en-US');
-        return;
-      }
-      const t0 = performance.now();
-      const f = (now) => {
-        const k = Math.min(1, (now - t0) / 1100);
-        const v = to * (1 - Math.pow(1 - k, 3));
-        el.textContent = dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US');
-        if (k < 1) requestAnimationFrame(f);
-      };
-      requestAnimationFrame(f);
-    }),
-  );
-  $$('.count').forEach((el) => cio.observe(el));
+  $('#exploreMenu a[href="#abstract"]').addEventListener('click', () => { $('.paper-abstract').open = true; });
+  window.addEventListener('hashchange', openSection);
+  openSection();
 
   // BibTeX copy
   const copyBtn = $('#copyBibBtn');

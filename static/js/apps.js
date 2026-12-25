@@ -1,6 +1,6 @@
 // Applications: smart glasses (scene + people + targets) and embodied AI (simulated approach, real grasp),
 // replayed from recordings with the model's saved outputs (see media/apps/README.md for provenance).
-import {buildDiagram, D, stepPlayer} from './diagram.js?v=20261211';
+import {buildDiagram, D, stepPlayer} from './diagram.js?v=20261225c';
 import {icon} from './icons.js?v=20261211';
 import {Beacon, BODY_COLORS, BodyLayer, causalCentroids, pad, StreamViewer, THREE} from './viewer.js?v=20261211';
 
