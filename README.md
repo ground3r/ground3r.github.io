@@ -1,6 +1,6 @@
 # Ground3R Project Page
 
-Static GitHub Pages site for **Ground3R: Streaming 3D Referring Expression Segmentation with Recurrent Multimodal Memory**, deployed at <https://ground3r-project.github.io/>.
+Static GitHub Pages site for **Ground3R: Streaming 3D Referring Expression Segmentation with Recurrent Multimodal Memory**, deployed at <https://ground3r.github.io/>.
 
 ## Highlights of this build
 
@@ -11,7 +11,7 @@ Static GitHub Pages site for **Ground3R: Streaming 3D Referring Expression Segme
   - Target-preserving background subsampling on oversized streams (`app_*`, `nav_*`, 6-room gallery `g_*`), reducing total 3D binary payload from **160.8 MB to 41.6 MB** (-74%).
   - Lazy WebGL context creation and visibility-gated `requestAnimationFrame` loops (renderers sleep automatically when scrolled off-screen).
   - `architecture.webp` (260 KB vs. 1.57 MB PNG) and `faststart`-muxed 720p video with `preload="none"`.
-  - Hover prefetching for instant room switching in the Live 3D Demo and Qualitative Comparison.
+  - Hover prefetching for instant room switching in the Live 3D Demo.
 
 ## Preview locally
 
@@ -20,14 +20,14 @@ python3 website/tools/serve.py 8765
 # Open http://127.0.0.1:8765
 ```
 
-## Deploy to `ground3r-project.github.io`
+## Deploy to `ground3r.github.io`
 
 ```sh
 cd website
 git push -u origin main
 ```
 
-Then enable GitHub Pages on `ground3r-project/ground3r-project.github.io` (`Settings -> Pages -> Source: Deploy from a branch -> main / (root)`). `.nojekyll` is already included.
+Then enable GitHub Pages on `ground3r/ground3r.github.io` (`Settings -> Pages -> Source: Deploy from a branch -> main / (root)`). `.nojekyll` is already included.
 
 ## Re-running asset optimization
 

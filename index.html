@@ -8,26 +8,27 @@
   <meta name="keywords" content="3D referring expression segmentation, streaming 3D reconstruction, online 3D visual grounding, recurrent memory, StreamRefer, Ground3R">
   <meta name="author" content="Sihan Dai, Changli Wu, Jiayi Ji, Xuesong Shi, Liujuan Cao">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://ground3r-project.github.io/">
+  <link rel="canonical" href="https://ground3r.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ground3R">
   <meta property="og:title" content="Ground3R: Streaming 3D Referring Expression Segmentation with Recurrent Multimodal Memory">
   <meta property="og:description" content="Reconstruct and ground language in 3D online, one RGB frame at a time.">
-  <meta property="og:url" content="https://ground3r-project.github.io/">
-  <meta property="og:image" content="https://ground3r-project.github.io/static/images/social_preview.jpg">
+  <meta property="og:url" content="https://ground3r.github.io/">
+  <meta property="og:image" content="https://ground3r.github.io/static/images/social_preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ground3R: Streaming 3D Referring Expression Segmentation">
   <meta name="twitter:description" content="Reconstruct and ground language in 3D online, one RGB frame at a time.">
-  <meta name="twitter:image" content="https://ground3r-project.github.io/static/images/social_preview.jpg">
+  <meta name="twitter:image" content="https://ground3r.github.io/static/images/social_preview.jpg">
   <meta name="citation_title" content="Ground3R: Streaming 3D Referring Expression Segmentation with Recurrent Multimodal Memory">
   <meta name="citation_author" content="Dai, Sihan">
   <meta name="citation_author" content="Wu, Changli">
   <meta name="citation_author" content="Ji, Jiayi">
   <meta name="citation_author" content="Shi, Xuesong">
   <meta name="citation_author" content="Cao, Liujuan">
-  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_publication_date" content="2027">
+  <meta name="citation_conference_title" content="International Conference on Learning Representations">
   <meta name="theme-color" content="#ffffff">
 
   <title>Ground3R: Streaming 3D Referring Expression Segmentation</title>
@@ -36,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/site.css?v=20261211">
+  <link rel="stylesheet" href="static/css/site.css?v=20261225">
   <link rel="preload" as="image" href="static/images/video_poster.jpg" fetchpriority="high">
 
   <script>document.documentElement.classList.add('js');</script>
@@ -48,7 +49,7 @@
     }
   }
   </script>
-  <script type="module" src="static/js/app.js?v=20261211c"></script>
+  <script type="module" src="static/js/app.js?v=20261225"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -94,14 +95,14 @@
     <header class="hero" id="top">
       <div class="wrap">
         <h1 class="hero-title">Ground3R: Streaming 3D Referring Expression Segmentation <br class="br-wide">with Recurrent Multimodal Memory</h1>
-        <p class="hero-sub">Reconstruct the 3D scene and segment the referred object online, one RGB frame at a time, without future frames.</p>
+        <p class="hero-sub"><strong>ICLR 2027</strong> · Reconstruct the 3D scene and segment the referred object online, one RGB frame at a time, without future frames.</p>
 
         <ul class="paper-authors" aria-label="Authors">
           <li>Sihan Dai<sup>1*</sup></li>
-          <li>Changli Wu<sup>2,1*†</sup></li>
-          <li>Jiayi Ji<sup>1</sup></li>
+          <li>Changli Wu<sup>1,2*†</sup></li>
+          <li>Jiayi Ji<sup>1‡</sup></li>
           <li>Xuesong Shi<sup>3</sup></li>
-          <li>Liujuan Cao<sup>1✉</sup></li>
+          <li>Liujuan Cao<sup>1</sup></li>
         </ul>
         <div class="paper-affils">
           <span><sup>1</sup>Xiamen University</span>
@@ -111,7 +112,7 @@
         <div class="paper-notes">
           <span class="nw"><sup>*</sup>Equal contribution</span> &nbsp;·&nbsp;
           <span class="nw"><sup>†</sup>Project lead</span> &nbsp;·&nbsp;
-          <span class="nw"><sup>✉</sup>Corresponding author</span>
+          <span class="nw"><sup>‡</sup>Corresponding author</span>
         </div>
 
         <div class="hero-links">
@@ -143,7 +144,7 @@
         <div class="device-frame" id="heroFrame">
           <div class="video-shell">
             <video id="main-video" controls playsinline preload="none" poster="static/images/video_poster.jpg">
-              <source src="static/videos/ground3r_video.mp4?v=20261211c" type="video/mp4">
+              <source src="static/videos/ground3r_video.mp4?v=20261225" type="video/mp4">
             </video>
             <button class="big-play" id="big-play" type="button" aria-label="Play overview video">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.2L19.5 12 7 18.8z"/></svg>
@@ -170,7 +171,7 @@
             Its Multimodal Memory Branch maintains a language-conditioned scene state across frames, allowing current predictions to leverage historical context.
             The Spatial Query Localization and Refinement module generates language-independent object proposals and uses the expression and accumulated scene context to identify the referent and refine its mask.
             Query features are transferred across views through 3D centroid matching, while explicit target-visibility prediction enables empty masks when the target is absent.
-            We further introduce <b>StreamRefer</b>, a benchmark covering four target-visibility patterns and three observation lengths.
+            We further construct <b>StreamRefer</b>, a benchmark covering four target-visibility patterns and three observation lengths.
             Extensive experiments demonstrate that Ground3R achieves state-of-the-art performance among online models, substantially outperforming causal 3D baselines and 2D-lifting alternatives across all visibility patterns.
           </p>
         </div>
@@ -182,7 +183,7 @@
           </div>
           <div class="metric-item accent">
             <div class="num"><span class="count" data-to="41.5" data-dec="1">41.5</span></div>
-            <div class="lbl">Online Global mIoU (+4.5 vs. MVGGT-causal)</div>
+            <div class="lbl">Online Global mIoU (+4.5 vs. MVGGT-streaming)</div>
           </div>
           <div class="metric-item">
             <div class="num"><span class="count" data-to="24">24</span>×</div>
@@ -323,8 +324,8 @@
           <div id="arch-view" class="arch-view">
             <div id="arch-canvas" class="arch-canvas">
               <picture>
-                <source srcset="static/images/architecture.webp?v=20261211d" type="image/webp">
-                <img src="static/images/architecture.png?v=20261211d" alt="Ground3R architecture diagram" loading="lazy" decoding="async">
+                <source srcset="static/images/architecture.webp?v=20261225" type="image/webp">
+                <img src="static/images/architecture.png?v=20261225" alt="Ground3R architecture diagram" loading="lazy" decoding="async">
               </picture>
               <div id="arch-spot" class="arch-spot"></div>
             </div>
@@ -341,38 +342,9 @@
           <p class="mod-lead">A language-conditioned recurrent state runs alongside the frozen backbone. In each of four stages the current view writes into it and reads historical context back, so what was seen earlier stays available.</p>
           <div id="mmb-dg" class="dg-host"></div>
           <div id="mmb-cards"></div>
-          <div class="example">
-            <div class="ex-title">Example: context from an earlier view</div>
-            <div class="ex-grid">
-              <div class="ex-text">
-                <div class="quote">“these are two <b class="c-ours">curtains</b> over the two windows in the room. they are behind a couch and <b class="c-ref">small cabinet</b>.”</div>
-                <div id="mmb-frames" class="fcards">
-                  <button class="fcard" type="button" data-i="0">
-                    <img src="static/data/cmp_curtain/rgb/000.jpg" alt="Frame 1 showing the small cabinet" loading="lazy" decoding="async">
-                    <span>t = 1 · the <b class="c-ref">small cabinet</b> is in view</span>
-                  </button>
-                  <button class="fcard" type="button" data-i="4">
-                    <span class="fimg">
-                      <img src="static/data/cmp_curtain/rgb/004.jpg" alt="Frame 5 showing the grounded curtains" loading="lazy" decoding="async">
-                      <i class="mask" style="-webkit-mask-image:url(static/data/cmp_curtain/mask/0/004.png);mask-image:url(static/data/cmp_curtain/mask/0/004.png)"></i>
-                    </span>
-                    <span>t = 5 · <b class="c-ours">curtains</b> found, cabinet out of view</span>
-                  </button>
-                </div>
-                <p class="note">The cabinet named in the expression was seen at the start and is kept in memory; when the curtains come into view, Ground3R grounds them without seeing the cabinet again. <span class="muted">Amber: the cabinet (ScanNet label). Blue: Ground3R's streaming mask.</span></p>
-              </div>
-              <div class="ex-3d">
-                <div id="mmb-canvas" class="canvas-box short">
-                  <div class="loading"><span>Loading scene…</span><div class="loading-bar"><i></i></div></div>
-                </div>
-                <div class="player compact">
-                  <button id="mmb-play" class="pbtn icon" type="button" aria-label="Play or pause"></button>
-                  <input id="mmb-slider" type="range" min="0" max="1" step="0.001" value="0" aria-label="Timeline">
-                  <span id="mmb-counter" class="counter">frame 1 / 16</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <a href="static/images/memory-v6.webp" class="paper-panel">
+            <img src="static/images/memory-v6.webp" width="1280" height="720" loading="lazy" alt="An earlier trash can identifies the white cabinet in frame 5. A bed identifies the black cabinet in frame 9.">
+          </a>
         </div>
 
         <!-- Module 2 -->
@@ -510,10 +482,10 @@
               <tr class="off"><td>2D-Lift (SSA)</td><td>24.9</td><td>24.0</td><td>22.2</td><td>18.8</td><td>17.4</td><td>20.9</td><td>17.9</td><td>17.8</td><td>17.1</td><td>16.4</td><td>22.8</td><td>22.8</td><td>20.0</td><td>–</td></tr>
               <tr class="off"><td>MVGGT</td><td>41.4</td><td>45.5</td><td>43.2</td><td>35.1</td><td>46.2</td><td>53.1</td><td>59.4</td><td>55.3</td><td>53.0</td><td>32.2</td><td>41.7</td><td>34.5</td><td>47.4</td><td>–</td></tr>
               <tr class="group"><td colspan="15">Online</td></tr>
-              <tr><td>2D-Lift (OnlineRefer)</td><td>19.3</td><td>20.2</td><td>17.7</td><td>13.9</td><td>13.4</td><td>13.3</td><td>10.2</td><td>12.4</td><td>13.3</td><td>11.6</td><td>16.8</td><td>19.3</td><td>14.9</td><td class="u">174.3</td></tr>
+              <tr><td>2D-Lift (OnlineRefer)</td><td>32.3</td><td>31.8</td><td>30.4</td><td>21.0</td><td>23.1</td><td>25.1</td><td>21.6</td><td>24.1</td><td>24.3</td><td>20.0</td><td>26.7</td><td>24.4</td><td>25.5</td><td class="u">174.3</td></tr>
               <tr><td>2D-Lift (StreamingRVOS-1B)</td><td>32.6</td><td>31.9</td><td>31.6</td><td>23.4</td><td>24.0</td><td>23.6</td><td>20.3</td><td>21.2</td><td>21.5</td><td>21.9</td><td>31.2</td><td>26.5</td><td>25.6</td><td>622.7</td></tr>
-              <tr><td>MTU3D+CUT3R</td><td>28.4</td><td>32.1</td><td>28.7</td><td>19.2</td><td>21.4</td><td>22.7</td><td>30.5</td><td>29.2</td><td>29.1</td><td>18.2</td><td>30.0</td><td>26.0</td><td>27.0</td><td>–</td></tr>
-              <tr><td>MVGGT-causal</td><td class="b">43.2</td><td class="u">40.6</td><td class="u">36.7</td><td class="u">35.3</td><td class="u">32.6</td><td class="u">31.1</td><td class="b">36.4</td><td class="u">40.0</td><td class="u">36.9</td><td class="u">31.9</td><td class="u">38.7</td><td class="u">32.0</td><td class="u">37.0</td><td>217.3</td></tr>
+              <tr><td>Two-Stage (CUT3R+MTU3D)</td><td>28.4</td><td>32.1</td><td>28.7</td><td>19.2</td><td>21.4</td><td>22.7</td><td>30.5</td><td>29.2</td><td>29.1</td><td>18.2</td><td>30.0</td><td>26.0</td><td>27.0</td><td>661.7</td></tr>
+              <tr><td>MVGGT-streaming</td><td class="b">43.2</td><td class="u">40.6</td><td class="u">36.7</td><td class="u">35.3</td><td class="u">32.6</td><td class="u">31.1</td><td class="b">36.4</td><td class="u">40.0</td><td class="u">36.9</td><td class="u">31.9</td><td class="u">38.7</td><td class="u">32.0</td><td class="u">37.0</td><td>217.3</td></tr>
               <tr class="ours"><td>Ground3R</td><td class="u">42.3</td><td class="b">48.2</td><td class="b">48.6</td><td class="b">37.3</td><td class="b">40.2</td><td class="b">36.3</td><td class="u">32.3</td><td class="b">41.3</td><td class="b">44.2</td><td class="b">35.9</td><td class="b">44.7</td><td class="b">36.9</td><td class="b">41.5</td><td class="b">128.0</td></tr>
             </tbody>
           </table>
@@ -550,29 +522,19 @@
       <div class="wrap">
         <div class="sec-head rv">
           <h2>Qualitative comparison</h2>
-          <p class="sec-sub">All online methods receive the same RGB frames in the same order. Each method's per-frame masks are shown on the same reconstruction to compare grounding directly. All four views share one camera.</p>
+          <p class="sec-sub">Select a target to compare the original scene, ground truth and four online predictions. Ground3R masks appear in blue.</p>
         </div>
         <div class="surface rv">
-          <div class="cmp-grid">
-            <div class="cmp-main">
-              <div id="cmp-canvas" class="canvas-box tall">
-                <div class="loading"><span>Loading comparison…</span><div class="loading-bar"><i></i></div></div>
-                <div id="cmp-labels" class="cmp-labels"></div>
-              </div>
-              <div class="player">
-                <button id="cmp-play" class="pbtn" type="button">Pause</button>
-                <input id="cmp-slider" type="range" min="0" max="1" step="0.001" value="0" aria-label="Comparison timeline">
-                <span id="cmp-counter" class="counter">frame 1 / 1</span>
-              </div>
-            </div>
-            <aside class="demo-side">
-              <div class="side-label">Case</div>
-              <div id="cmp-cases" class="chips"></div>
-              <div id="cmp-text" class="expr-text"></div>
-              <div class="side-label">Current RGB input</div>
-              <div class="rgb-card"><img id="cmp-rgb" alt="Current comparison input frame" decoding="async"></div>
-            </aside>
+          <div class="chips" id="cmp-cases" role="group" aria-label="Comparison target">
+            <button class="chip active" type="button" aria-pressed="true">Wooden chair</button>
+            <button class="chip" type="button" aria-pressed="false">Sofa</button>
+            <button class="chip" type="button" aria-pressed="false">Cabinet</button>
+            <button class="chip" type="button" aria-pressed="false">Monitor</button>
+            <button class="chip" type="button" aria-pressed="false">Door</button>
           </div>
+          <a class="paper-panel" id="cmp-panel" href="static/images/comparison-0.webp">
+            <img src="static/images/comparison-0.webp" width="1280" height="720" loading="lazy" alt="Predictions for the second wooden chair from the wall">
+          </a>
         </div>
       </div>
     </section>
@@ -719,12 +681,11 @@
             <h2>BibTeX</h2>
             <button class="copy-btn" id="copyBibBtn" type="button">Copy</button>
           </div>
-          <!-- TODO: update with the arXiv / venue entry -->
-          <pre id="bibtex-code"><code>@article{dai2026ground3r,
+          <pre id="bibtex-code"><code>@inproceedings{dai2027ground3r,
   title   = {Ground3R: Streaming 3D Referring Expression Segmentation with Recurrent Multimodal Memory},
   author  = {Dai, Sihan and Wu, Changli and Ji, Jiayi and Shi, Xuesong and Cao, Liujuan},
-  journal = {arXiv preprint},
-  year    = {2026}
+  booktitle = {International Conference on Learning Representations},
+  year    = {2027}
 }</code></pre>
         </div>
       </div>

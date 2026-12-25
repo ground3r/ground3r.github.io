@@ -1,8 +1,8 @@
 import {setupApps} from './apps.js?v=20261211';
 import {icon} from './icons.js?v=20261211';
-import {setupMethod} from './method.js?v=20261211';
+import {setupMethod} from './method.js?v=20261225';
 import {setupMore} from './more.js?v=20261211';
-import {CompareViewer, prefetchScene, StreamViewer} from './viewer.js?v=20261211';
+import {prefetchScene, StreamViewer} from './viewer.js?v=20261211';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -146,90 +146,21 @@ function setupDemo() {
 }
 
 /* ------------------------------------------------------------------ qualitative comparison */
-const CASES = [
-  {name: 'cmp_tvset', label: 'TV set', view: {az: 2, el: 38, r: 0.85}},
-  {name: 'cmp_cabinet', label: 'White cabinet', view: {az: 18, el: 38, r: 0.85}},
-  {name: 'cmp_stool', label: 'Orange stool', view: {az: -30, el: 38, r: 0.75}},
-  {name: 'cmp_curtain', label: 'Curtains (16 frames)', view: {az: 150, el: 40, r: 0.72}},
-];
-const PANELS = [
-  {bit: 2, color: '#a020c4', label: '2D-Lift (OnlineRefer)'},
-  {bit: 1, color: '#e53935', label: 'MVGGT-causal'},
-  {bit: 0, color: '#0071e3', label: 'Ground3R (ours)'},
-  {bit: 3, color: '#00a573', label: 'Ground truth'},
-];
-
 function setupCompare() {
-  const root = $('#compare');
-  if (!root) return;
-  const box = $('#cmp-canvas');
-  const slider = $('#cmp-slider');
-  const playBtn = $('#cmp-play');
-  const rgb = $('#cmp-rgb');
-  const counter = $('#cmp-counter');
-  const text = $('#cmp-text');
-  let sc = null;
-  let last = -1;
-
-  playBtn.innerHTML = `${icon('play')}<span>Play</span>`;
-
-  const viewer = new CompareViewer(box, PANELS, {
-    onFrame: (i, s) => {
-      if (!sc) return;
-      slider.value = s;
-      if (i === last) return;
-      last = i;
-      rgb.src = `${sc.base}/rgb/${pad(i)}.jpg`;
-      counter.textContent = `frame ${i + 1} / ${sc.meta.T}`;
-    },
-  });
-  viewer.onEnd = () => (playBtn.innerHTML = `${icon('redo')}<span>Replay</span>`);
-  $('#cmp-labels').innerHTML = PANELS.map((p) => `<div class="cmp-label" style="color:${p.color}">${p.label}</div>`).join('');
-
-  async function select(k) {
-    const c = CASES[k];
-    $$('#cmp-cases .chip').forEach((b, j) => b.classList.toggle('active', j === k));
-    viewer.pause();
-    sc = await viewer.load(c.name, c.view);
-    slider.max = sc.meta.T - 1 + 0.999;
-    text.innerHTML = `“${highlightText(sc.meta.text, sc.meta.label, '#0071e3')}”`;
-    last = -1;
-    viewer.setStream(0);
-    viewer.play();
-    playBtn.innerHTML = `${icon('pause')}<span>Pause</span>`;
-  }
-
-  $('#cmp-cases').innerHTML = CASES.map((c, k) => `<button class="chip" type="button" data-k="${k}">${c.label}</button>`).join('');
-  $$('#cmp-cases .chip').forEach((b) => {
-    b.addEventListener('click', () => select(+b.dataset.k));
-    b.addEventListener('pointerenter', () => prefetchScene(CASES[+b.dataset.k].name), {once: true});
-  });
-
-  playBtn.addEventListener('click', () => {
-    if (viewer.playing) {
-      viewer.pause();
-      playBtn.innerHTML = `${icon('play')}<span>Play</span>`;
-    } else {
-      viewer.play();
-      playBtn.innerHTML = `${icon('pause')}<span>Pause</span>`;
-    }
-  });
-  slider.addEventListener('input', () => {
-    viewer.pause();
-    playBtn.innerHTML = `${icon('play')}<span>Play</span>`;
-    viewer.setStream(+slider.value);
-  });
-
-  const io = new IntersectionObserver(
-    (es) => {
-      if (es[0].isIntersecting) {
-        io.disconnect();
-        select(0);
-      }
-    },
-    {rootMargin: '400px'},
-  );
-  io.observe(root);
+  const buttons = $$('#cmp-cases button');
+  const panel = $('#cmp-panel');
+  const descriptions = [
+    'second wooden chair from the wall', 'leather sofa between two lamps',
+    'kitchen cabinet beside the refrigerator', 'white monitor on the left', 'rightmost door on the northern wall',
+  ];
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    buttons.forEach((b) => {
+      b.classList.toggle('active', b === button);
+      b.setAttribute('aria-pressed', String(b === button));
+    });
+    panel.href = panel.children[0].src = `static/images/comparison-${i}.webp`;
+    panel.children[0].alt = 'Predictions for the ' + descriptions[i];
+  }));
 }
 
 /* ------------------------------------------------------------------ online vs. offline timeline */
@@ -302,8 +233,9 @@ function setupLatency() {
   const lanes = [
     {name: 'Ground3R', ms: 128.0, ours: true},
     {name: '2D-Lift (OnlineRefer)', ms: 174.3},
-    {name: 'MVGGT-causal', ms: 217.3},
+    {name: 'MVGGT-streaming', ms: 217.3},
     {name: '2D-Lift (StreamingRVOS-1B)', ms: 622.7},
+    {name: 'Two-Stage (CUT3R+MTU3D)', ms: 661.7},
     {name: 'Causal prefix re-processing', ms: 3112.3},
   ];
   root.innerHTML = lanes
@@ -352,10 +284,10 @@ const METHODS = [
   {name: '2D-Lift (ReferDINO)', offline: true, v: [34.5, 34.3, 32.5, 24.7, 24.6, 23.6, 18.5, 20.2, 21.9, 28.4, 34.3, 29.6], all: 26.5},
   {name: '2D-Lift (SSA)', offline: true, v: [24.9, 24.0, 22.2, 18.8, 17.4, 20.9, 17.9, 17.8, 17.1, 16.4, 22.8, 22.8], all: 20.0},
   {name: 'MVGGT (offline)', offline: true, v: [41.4, 45.5, 43.2, 35.1, 46.2, 53.1, 59.4, 55.3, 53.0, 32.2, 41.7, 34.5], all: 47.4},
-  {name: '2D-Lift (OnlineRefer)', v: [19.3, 20.2, 17.7, 13.9, 13.4, 13.3, 10.2, 12.4, 13.3, 11.6, 16.8, 19.3], all: 14.9},
+  {name: '2D-Lift (OnlineRefer)', v: [32.3, 31.8, 30.4, 21.0, 23.1, 25.1, 21.6, 24.1, 24.3, 20.0, 26.7, 24.4], all: 25.5},
   {name: '2D-Lift (StreamingRVOS-1B)', v: [32.6, 31.9, 31.6, 23.4, 24.0, 23.6, 20.3, 21.2, 21.5, 21.9, 31.2, 26.5], all: 25.6},
-  {name: 'MTU3D+CUT3R', v: [28.4, 32.1, 28.7, 19.2, 21.4, 22.7, 30.5, 29.2, 29.1, 18.2, 30.0, 26.0], all: 27.0},
-  {name: 'MVGGT-causal', v: [43.2, 40.6, 36.7, 35.3, 32.6, 31.1, 36.4, 40.0, 36.9, 31.9, 38.7, 32.0], all: 37.0},
+  {name: 'Two-Stage (CUT3R+MTU3D)', v: [28.4, 32.1, 28.7, 19.2, 21.4, 22.7, 30.5, 29.2, 29.1, 18.2, 30.0, 26.0], all: 27.0},
+  {name: 'MVGGT-streaming', v: [43.2, 40.6, 36.7, 35.3, 32.6, 31.1, 36.4, 40.0, 36.9, 31.9, 38.7, 32.0], all: 37.0},
   {name: 'Ground3R (ours)', ours: true, v: [42.3, 48.2, 48.6, 37.3, 40.2, 36.3, 32.3, 41.3, 44.2, 35.9, 44.7, 36.9], all: 41.5},
 ];
 const COUNTS = [[418, 990, 329], [366, 1323, 455], [540, 1551, 485], [243, 837, 298]];
