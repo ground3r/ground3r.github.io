@@ -35,7 +35,8 @@
   <link rel="icon" type="image/png" href="static/images/favicon.png">
 
   <link rel="preload" href="static/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="static/css/site.css?v=20261225c">
+  <link rel="stylesheet" href="static/css/site.css?v=20261225e">
+  <link rel="stylesheet" href="static/css/module-figures.css?v=20261225e">
 
   <script type="importmap">
   {
@@ -45,7 +46,7 @@
     }
   }
   </script>
-  <script type="module" src="static/js/app.js?v=20261225c"></script>
+  <script type="module" src="static/js/app.js?v=20261225e"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -59,9 +60,11 @@
       <div class="explore-menu" id="exploreMenu" hidden>
         <a href="#top">Ground3R</a>
         <a href="#demo">Interactive demo</a>
+        <a href="#method">Overview</a>
+        <a href="#mod-mmb">Multimodal memory</a>
+        <a href="#mod-sqlr">Spatial queries and refinement</a>
         <a href="#video">Overview video</a>
         <a href="#abstract">Abstract</a>
-        <a href="#method">Method</a>
         <a href="#online">Online inference</a>
         <a href="#task">StreamRefer</a>
         <a href="#results">Results</a>
@@ -104,8 +107,8 @@
 
       <div class="hero-links">
         <a href="#demo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>3D demo</a>
+        <a href="#method"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8v4H5v4m7-4h7v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/></svg>Overview</a>
         <a href="#video"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>Video</a>
-        <a href="#method"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8v4H5v4m7-4h7v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/></svg>Method</a>
         <a href="#BibTeX"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H7c-2 0-2 1-2 4v2q0 3-3 3 3 0 3 3v2c0 3 0 4 2 4h2M15 3h2c2 0 2 1 2 4v2q0 3 3 3-3 0-3 3v2c0 3 0 4-2 4h-2"/></svg>BibTeX</a>
       </div>
       <p class="tldr"><strong>TL;DR.</strong> Ground3R reconstructs a 3D scene and segments the object you describe, one RGB frame at a time. It remembers earlier views to tell similar objects apart.</p>
@@ -155,48 +158,10 @@
       <p class="fineprint">Select a room and drag to rotate the scene. Each frame shows Ground3R’s streaming predictions on ScanNet.</p>
     </section>
 
-    <section class="sec wrap-mid" id="video">
-      <div class="sec-head"><h2>Overview video</h2></div>
-      <div class="video-shell">
-        <video id="main-video" controls playsinline preload="none" poster="static/images/video_poster.jpg">
-          <source src="static/videos/ground3r_video.mp4?v=20261225b" type="video/mp4">
-        </video>
-        <button class="big-play" id="big-play" type="button" aria-label="Play overview video">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.2L19.5 12 7 18.8z"/></svg>
-        </button>
-      </div>
-      <p class="video-caption">From a single RGB frame to a full scene, including the method, experiments and applications (4 min 13 s).</p>
-    </section>
-
-    <section class="sec" id="abstract">
-      <div class="wrap-copy">
-        <details class="paper-abstract">
-          <summary>Abstract</summary>
-          <div class="abstract-body">
-            <p>
-            3D referring expression segmentation (3D-RES) aims to segment objects described by natural language in 3D scenes.
-            Existing methods typically rely on preconstructed point clouds or offline collections of RGB images, limiting their applicability to embodied agents that explore unfamiliar scenes through streaming observations.
-            We target <b>streaming 3D referring expression segmentation (Stream3D-RES)</b> from a causal RGB video stream: given an incoming observation at time <i>t</i> and a language instruction, the model recurrently updates both 3D scene geometry and target segmentation predictions.
-            This task presents two key challenges: (1) identifying the target may require contextual information observed in earlier views, and (2) distinguishing the referent from similar objects becomes difficult as the target leaves and re-enters the field of view.
-            To tackle these challenges, we propose <b>Ground3R</b>, an online framework that combines recurrent multimodal memory with spatially localized object queries.
-            Its Multimodal Memory Branch maintains a language-conditioned scene state across frames, allowing current predictions to leverage historical context.
-            The Spatial Query Localization and Refinement module generates language-independent object proposals and uses the expression and accumulated scene context to identify the referent and refine its mask.
-            Query features are transferred across views through 3D centroid matching, while explicit target-visibility prediction enables empty masks when the target is absent.
-            We further construct <b>StreamRefer</b>, a benchmark covering four target-visibility patterns and three observation lengths.
-            Extensive experiments demonstrate that Ground3R achieves state-of-the-art performance among online models, substantially outperforming causal 3D baselines and 2D-lifting alternatives across all visibility patterns.
-            </p>
-          </div>
-        </details>
-      </div>
-    </section>
     <!-- ===================================================== Method -->
     <section class="sec" id="method">
       <div class="wrap">
-        <div class="sec-head">
-          <h2>How Ground3R works</h2>
-          <p class="sec-sub">CUT3R reconstructs each view. A recurrent memory keeps track of the description and earlier observations. Spatial queries link objects across frames and predict a mask when the target is visible.</p>
-        </div>
-
+        <div class="sec-head"><h2>Overview</h2></div>
         <figure class="architecture">
           <a href="static/images/architecture.png" target="_blank" rel="noopener" aria-label="Open the full-resolution architecture diagram in a new tab">
             <picture>
@@ -207,21 +172,13 @@
           <figcaption>Select the diagram to open the full-resolution image.</figcaption>
         </figure>
 
-        <!-- Module 1 -->
-        <details class="method-detail" id="mod-mmb">
-          <summary>Multimodal memory</summary>
-          <div class="mod-head">
-            <h3>Memory updates across views</h3>
-            <button id="mmb-auto" class="auto-btn" type="button"></button>
-          </div>
-          <p class="mod-lead">A language-conditioned recurrent state runs alongside the frozen backbone. In each of four stages the current view writes into it and reads historical context back, so what was seen earlier stays available.</p>
-          <div id="mmb-dg" class="dg-host"></div>
-          <div id="mmb-cards"></div>
+        <section class="method-detail" id="mod-mmb">
+          <h3>Multimodal memory</h3>
+          <p>At each frame, Ground3R reads earlier observations from memory and updates it with what the camera sees and the words in the description. Here, the trash can in frame 1 helps locate the cabinet in frame 5.</p>
           <div class="example">
-            <div class="ex-title">Example: context from an earlier view</div>
             <div class="ex-grid">
               <div class="ex-text">
-                <div class="quote">“to the right of the <b class="c-ours">white cabinet</b> is a <b class="c-ref">black trash can</b>. on top of the cabinet is a printer.”</div>
+                <div class="quote">“To the right of the <b class="c-ours">white cabinet</b> is a <b class="c-ref">black trash can</b>. On top of the cabinet is a printer.”</div>
                 <div id="mmb-frames" class="fcards">
                   <button class="fcard" type="button" data-i="0">
                     <img src="static/data/cmp_v6_white/rgb/000.jpg" alt="Frame 1 showing the black trash can" loading="lazy" decoding="async">
@@ -235,7 +192,7 @@
                     <span>t = 5 · <b class="c-ours">white cabinet</b> identified</span>
                   </button>
                 </div>
-                <p class="note">The trash can appears in the first frame. Ground3R uses this spatial reference to locate the white cabinet in a later view. <span class="muted">Amber marks the ScanNet reference object. Blue shows the predicted target mask.</span></p>
+                <p class="note">Amber marks the reference object from ScanNet. Blue shows the predicted target mask.</p>
               </div>
               <div class="ex-3d">
                 <div id="mmb-canvas" class="canvas-box short">
@@ -249,20 +206,14 @@
               </div>
             </div>
           </div>
-        </details>
+        </section>
 
-        <!-- Module 2 -->
-        <details class="method-detail" id="mod-sqlr">
-          <summary>Spatial queries and refinement</summary>
-          <p class="mod-lead">Spatial queries propose objects before the model reads the description. Ground3R matches their 3D centers across views, then uses the description to refine the mask or return an empty one.</p>
-
-          <div class="sub-block">
-            <div class="sub-head">
-              <h4><span class="sub-no">1</span>Object proposals from spatial queries</h4>
-              <button id="prop-auto" class="auto-btn" type="button"></button>
-            </div>
-            <div class="prop-grid">
-              <div id="prop-dg" class="dg-host"></div>
+        <section class="method-detail" id="mod-sqlr">
+          <h3>Spatial queries and refinement</h3>
+          <div class="query-grid">
+            <div>
+              <h4>Object proposals</h4>
+              <p>Each cell in a 10 × 10 grid produces a query. The model proposes objects from the image before using the description to choose one.</p>
               <div id="qx" class="qx">
                 <div class="qx-top">
                   <div class="qx-modes chips segmented small"></div>
@@ -275,20 +226,22 @@
                   <svg class="qx-anchors"></svg>
                 </div>
                 <div class="qx-info"></div>
-                <p class="fineprint">Real proposal masks of all 100 queries (Ground3R, view <i>t</i> of the Figure 1 stream).</p>
               </div>
             </div>
-            <div id="prop-cards"></div>
-          </div>
-
-          <div class="sub-block">
-            <div class="sub-head">
-              <h4><span class="sub-no">2</span>3D query inheritance</h4>
-              <button id="inh-auto" class="auto-btn" type="button"></button>
-            </div>
-            <div class="inh-grid">
-              <div id="inh-steps"></div>
+            <div>
+              <h4>3D query matching</h4>
+              <p>Ground3R matches nearby query centers in 3D and carries their features forward. The line connects four views of the same armchair.</p>
               <div class="inh-3d">
+                <div class="match-tools">
+                  <select id="inh-mode" aria-label="Inspect 3D query matching">
+                    <option value="4">All four views</option>
+                    <option value="0">Previous queries</option>
+                    <option value="1">Incoming queries</option>
+                    <option value="2">Nearest matches</option>
+                    <option value="3">Feature transfer</option>
+                  </select>
+                  <button id="inh-reset" class="pbtn ghost" type="button" title="Reset view" aria-label="Reset camera view"></button>
+                </div>
                 <div id="inh-canvas" class="canvas-box">
                   <div class="loading"><span>Loading query scene…</span><div class="loading-bar"><i></i></div></div>
                   <div class="inh-labels">
@@ -302,24 +255,17 @@
                     <div class="lb3 inh-lc">view 4</div>
                   </div>
                 </div>
-                <div class="under-canvas">
-                  <div id="inh-pairs" class="chips segmented small"></div>
-                  <button id="inh-reset" class="pbtn ghost" type="button" title="Reset view" aria-label="Reset camera view"></button>
-                </div>
+                <div id="inh-pairs" class="chips segmented small" hidden></div>
                 <div id="inh-readout" class="readout"></div>
               </div>
             </div>
           </div>
 
-          <div class="sub-block">
-            <div class="sub-head">
-              <h4><span class="sub-no">3</span>Language-guided refinement and target visibility</h4>
-              <button id="ref-auto" class="auto-btn" type="button"></button>
-            </div>
-            <div id="ref-dg" class="dg-host"></div>
-            <div id="ref-cards"></div>
+          <div class="refine">
+            <h4>Language-guided refinement</h4>
+            <p>Ground3R compares each proposal with the description and a learned “no target” query. If visibility falls below 0.5, it returns an empty mask.</p>
             <div id="rx" class="example rx">
-              <div class="ex-title">Example: “it is a <b class="c-ours">blue armchair</b>. the blue armchair is at the back left of the room.”</div>
+              <div class="quote">“It is a <b class="c-ours">blue armchair</b>. The blue armchair is at the back left of the room.”</div>
               <div class="rx-grid">
                 <div>
                   <div class="rx-img">
@@ -342,10 +288,46 @@
               </div>
             </div>
           </div>
-        </details>
+        </section>
       </div>
     </section>
 
+    <section class="sec wrap-mid" id="video">
+      <div class="sec-head"><h2>Overview video</h2></div>
+      <div class="video-shell">
+        <video id="main-video" controls playsinline preload="none" poster="static/images/video_poster.jpg">
+          <source src="static/videos/ground3r_video.mp4?v=20261225b" type="video/mp4">
+        </video>
+        <button class="big-play" id="big-play" type="button" aria-label="Play overview video">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.2L19.5 12 7 18.8z"/></svg>
+        </button>
+      </div>
+      <p class="video-caption">From a single RGB frame to a full scene, including the method, experiments and applications (4 min 13 s).</p>
+    </section>
+
+    <section class="sec" id="abstract">
+      <div class="wrap-copy">
+        <div class="sec-head"><h2>Abstract</h2></div>
+        <div class="abstract-body">
+          <p>
+            3D referring expression segmentation (3D-RES) aims to segment objects described by natural language in 3D scenes.
+            Existing methods typically rely on preconstructed point clouds or offline collections of RGB images, limiting their applicability to embodied agents that explore unfamiliar scenes through streaming observations.
+            We target <b>streaming 3D referring expression segmentation (Stream3D-RES)</b> from a causal RGB video stream: given an incoming observation at time <i>t</i> and a language instruction, the model recurrently updates both 3D scene geometry and target segmentation predictions.
+            This task presents two key challenges: (1) identifying the target may require contextual information observed in earlier views, and (2) distinguishing the referent from similar objects becomes difficult as the target leaves and re-enters the field of view.
+          </p>
+          <p>
+            To tackle these challenges, we propose <b>Ground3R</b>, an online framework that combines recurrent multimodal memory with spatially localized object queries.
+            Its Multimodal Memory Branch maintains a language-conditioned scene state across frames, allowing current predictions to leverage historical context.
+            The Spatial Query Localization and Refinement module generates language-independent object proposals and uses the expression and accumulated scene context to identify the referent and refine its mask.
+            Query features are transferred across views through 3D centroid matching, while explicit target-visibility prediction enables empty masks when the target is absent.
+          </p>
+          <p>
+            We further construct <b>StreamRefer</b>, a benchmark covering four target-visibility patterns and three observation lengths.
+            Extensive experiments demonstrate that Ground3R achieves state-of-the-art performance among online models, substantially outperforming causal 3D baselines and 2D-lifting alternatives across all visibility patterns.
+          </p>
+        </div>
+      </div>
+    </section>
     <!-- ===================================================== Online Inference -->
     <section class="sec band" id="online">
       <div class="wrap-mid">
@@ -380,8 +362,13 @@
             <div class="formula">f( 𝓘<sub>≤t</sub>, <span class="c-ours">e</span> ) ⟼ ( S<sub>t</sub>, <span class="c-ours">M<sub>t</sub></span> ),&nbsp; t = 1, …, T</div>
             <p>In <b>streaming 3D referring expression segmentation (Stream3D-RES)</b>, as each RGB image <i>I<sub>t</sub></i> arrives the model outputs its 3D point cloud <i>S<sub>t</sub></i> in a shared scene frame and a 3D mask <i>M<sub>t</sub></i> of the object described by expression <i>e</i>, using <b>only the frames observed so far</b>. When the target is out of view, the correct output is an empty mask.</p>
             <p>Grounding is hard online: look-alike objects compete, the context that identifies the target may only have been visible earlier, and the target itself leaves and re-enters the view.</p>
-            <div class="quote">“it is a <b class="c-ours">blue couch</b>. the blue couch sits between two round tables next to the right wall in the room.”</div>
-            <div id="ch-cards"></div>
+            <div class="quote">“It is a <b class="c-ours">blue couch</b>. The blue couch sits between two round tables next to the right wall in the room.”</div>
+            <p>Two blue couches and four blue armchairs share this room. The blue marker identifies the target among the ScanNet annotations.</p>
+            <div id="ch-modes" class="chips small" role="group" aria-label="Couch example">
+              <button type="button" class="chip">Similar objects</button>
+              <button type="button" class="chip">Target</button>
+              <button type="button" class="chip">Replay stream</button>
+            </div>
           </div>
           <div class="task-3d">
             <div id="ch-canvas" class="canvas-box">
@@ -390,7 +377,6 @@
             </div>
             <div class="under-canvas">
               <span id="ch-status" class="status"></span>
-              <button id="ch-auto" class="auto-btn" type="button"></button>
             </div>
           </div>
         </div>
@@ -613,11 +599,8 @@
         <div class="surface" id="app-robot">
           <div class="mod-head">
             <h3><span class="mod-no">Embodied AI</span>Find it, then go to it</h3>
-            <button id="rb-auto" class="auto-btn" type="button"></button>
           </div>
-          <p class="mod-lead">A mobile robot has to find the object it is asked for and drive to it. Instead of stacking a depth model, a segmentation model and 3D fusion, one streaming pass of Ground3R gives the robot its map, its pose and the target. Below: two runs of a real mobile manipulator in an apartment and a convenience store; in both, the target starts out of view.</p>
-          <div id="rb-dg" class="dg-host"></div>
-          <div id="rb-cards"></div>
+          <p class="mod-lead">Ground3R estimates the robot’s pose, builds its map and locates the target in a single pass per frame. In both recordings, the robot starts with the target out of sight.</p>
           <div class="app-grid">
             <div>
               <div id="rb-canvas" class="canvas-box">

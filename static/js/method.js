@@ -1,15 +1,15 @@
-// Method section: architecture tour, module diagrams (ported from the promo video) and interactive examples
-// built from the model's own internals (tools/export_method.py).
+// Module illustrations and examples using model outputs from tools/export_method.py.
+import {setupModuleFigures} from './module-figures.js?v=20261225e';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
-import {buildDiagram, D, stepPlayer} from './diagram.js?v=20261225c';
 import {icon} from './icons.js?v=20261211';
 import {applyHighlights, Frustum, loadScene, makeMaterial, orbitPose, pad, setBoxLoading, StreamViewer, THREE, unproject} from './viewer.js?v=20261211';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const OURS = '#0071e3';
 const REF = '#d98200';
 const FIG1 = 'static/data/fig1';
@@ -24,6 +24,18 @@ const onVisible = (el, fn, margin = '300px') => {
   }, {rootMargin: margin});
   io.observe(el);
 };
+// Load data near the viewport, but only start a demonstration when the result is visible.
+function playOnEntry(el, play) {
+  if (reducedMotion.matches) return;
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some(e => e.intersectionRatio >= 0.45)) {
+      observer.disconnect();
+      if (!reducedMotion.matches) play();
+    }
+  }, {threshold: 0.45});
+  observer.observe(el);
+}
+
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
 const hash = (n) => {
@@ -45,59 +57,6 @@ const groupColor = (k) => {
 const darker = (c) => c.replace(/rgb\((\d+),(\d+),(\d+)\)/, (_, r, g, b) => `rgb(${Math.round(r * 0.72)},${Math.round(g * 0.72)},${Math.round(b * 0.72)})`);
 
 /* ================================================================== module 1: multimodal memory branch */
-const MMB_ITEMS = [
-  // state row
-  {type: 'tokens', x: 120, y: 140, n: 4, size: 26, color: D.geo, fill: D.geoSoft, s: 1, label: 'state H<sub>t−1</sub>', hl: [1]},
-  {type: 'block', x: 420, y: 108, w: 300, h: 90, title: 'State update W<sub>ℓ</sub>', color: D.geo, fill: D.geoSoft, s: 1, act: 1},
-  {type: 'tokens', x: 900, y: 140, n: 4, size: 26, color: D.text, fill: D.textSoft, s: 1, d: 660, label: 'state H<sub>t</sub>', hl: [0, 2, 3]},
-  {type: 'arrow', pts: [[252, 153], [416, 153]], color: D.geo, s: 1, d: 200},
-  {type: 'arrow', pts: [[724, 153], [896, 153]], color: D.geo, s: 1, d: 530},
-  // image and language rows
-  {type: 'tokens', x: 40, y: 367, n: 5, size: 26, color: D.geo, fill: D.geoSoft, s: 0, label: 'decoder features F<sub>t,0</sub> ❄'},
-  {type: 'tokens', x: 190, y: 520, n: 7, size: 22, color: D.text, fill: D.textSoft, s: 0, d: 200, label: 'word features F<sup>lang</sup> ❄', hl: [3, 4]},
-  {type: 'arrow', pts: [[204, 380], [282, 380]], color: D.geo, s: 0, d: 530},
-  {type: 'arrow', pts: [[300, 516], [300, 398]], color: D.text, s: 0, d: 730},
-  {type: 'plus', x: 300, y: 380, s: 0, d: 400, color: D.text},
-  {type: 'label', x: 430, y: 436, w: 270, size: 21, color: D.text, s: 0, d: 860, html: 'text attention, scaled by α<sub>ℓ</sub>'},
-  {type: 'block', x: 420, y: 335, w: 300, h: 90, title: 'State readout R<sub>ℓ</sub>', color: D.vis, fill: D.visSoft, s: 2, act: 2},
-  {type: 'arrow', pts: [[318, 380], [416, 380]], color: D.text, s: 2, d: 130},
-  {type: 'arrow', pts: [[368, 380], [368, 262], [520, 262], [520, 202]], color: D.text, s: 1, d: 330},
-  {type: 'label', x: 444, y: 226, w: 120, size: 21, color: D.text, s: 1, d: 460, html: 'write'},
-  {type: 'arrow', pts: [[650, 202], [650, 331]], color: D.geo, s: 2, d: 330},
-  {type: 'label', x: 690, y: 248, w: 120, size: 21, color: D.geo, s: 2, d: 460, html: 'read'},
-  {type: 'arrow', pts: [[724, 380], [796, 380]], color: D.vis, s: 2, d: 600},
-  {type: 'tokens', x: 800, y: 367, n: 5, size: 26, color: D.vis, fill: D.visSoft, s: 2, d: 800, label: 'multimodal features F<sub>t,ℓ</sub>', hl: [1, 3]},
-  // four stages + carry
-  {type: 'group', x: 258, y: 88, w: 486, h: 390, s: 3, tag: '× 4 stages'},
-  {type: 'arrow', pts: [[964, 136], [964, 58], [184, 58], [184, 136]], color: D.geo, s: 3, d: 330, dashed: true, pulseDur: 2.6},
-  {type: 'label', x: 574, y: 20, w: 440, size: 21, color: D.geo, s: 3, d: 460, html: 'carry the state to the next frame'},
-  // decoder
-  {type: 'arrow', pts: [[964, 380], [1036, 380]], color: D.vis, s: 4},
-  {type: 'block', x: 1040, y: 335, w: 270, h: 90, title: 'Feature decoder', sub: 'D<sub>mm</sub>', color: D.vis, fill: '#fff', s: 4, d: 200, act: 4},
-  {type: 'arrow', pts: [[1314, 380], [1400, 380]], color: D.vis, s: 4, d: 530},
-  {type: 'label', x: 1410, y: 362, w: 340, size: 24, align: 'left', color: D.ink, s: 4, d: 730, html: 'F<sup>mm,pix</sup><sub>t</sub> → SQLR'},
-  // equations
-  {type: 'label', x: 1190, y: 40, w: 580, size: 26, align: 'left', color: D.ink, s: 0, d: 1000, html: '<i class="tl">F</i> = F + α<sub>ℓ</sub> Attn(F, F<sup>lang</sup>)'},
-  {type: 'label', x: 1190, y: 88, w: 580, size: 26, align: 'left', color: D.ink, s: 1, d: 660, html: 'H<sup>ℓ</sup> = W<sub>ℓ</sub>(H<sup>ℓ−1</sup>, <i class="tl">F</i>)'},
-  {type: 'label', x: 1190, y: 136, w: 580, size: 26, align: 'left', color: D.ink, s: 2, d: 660, html: 'F<sub>ℓ</sub> = R<sub>ℓ</sub>(<i class="tl">F</i>, H<sup>ℓ−1</sup>)'},
-  {type: 'label', x: 1190, y: 184, w: 580, size: 26, align: 'left', color: D.ink, s: 3, d: 660, html: 'H<sub>t</sub> = (1 − γ<sub>t</sub>) H<sub>t−1</sub> + γ<sub>t</sub> LN(H<sup>L</sup>)'},
-];
-const MMB_CARDS = [
-  {title: 'Language in every stage', sub: 'Image tokens attend to the words; a learned α<sub>ℓ</sub> scales the update.'},
-  {title: 'Write', sub: 'Language-conditioned tokens update the recurrent state.'},
-  {title: 'Read', sub: 'The current view retrieves context gathered from earlier views.'},
-  {title: 'Carry forward', sub: 'An adaptive weight γ<sub>t</sub> blends the new state into memory.'},
-  {title: 'Decode for SQLR', sub: 'A feature decoder turns the multimodal features into per-pixel features.'},
-];
-
-function setupMMB() {
-  const host = $('#mmb-dg');
-  if (!host) return;
-  const dg = buildDiagram(host, {w: 1776, h: 590, items: MMB_ITEMS});
-  stepPlayer($('#mmb-cards'), {cards: MMB_CARDS, onStep: (k, prev) => dg.setStep(k, k < prev), toggle: $('#mmb-auto')});
-  setupMemoryExample();
-}
-
 /** Cabinet case: the trash can named in the expression is seen first and remembered. */
 function setupMemoryExample() {
   const box = $('#mmb-canvas');
@@ -107,6 +66,7 @@ function setupMemoryExample() {
   const playBtn = $('#mmb-play');
   const cards = $$('#mmb-frames .fcard');
   let sc = null;
+  let manual = false;
   const viewer = new StreamViewer(box, {
     autoRotate: false,
     onFrame: (i, s) => {
@@ -122,88 +82,64 @@ function setupMemoryExample() {
     {bit: 4, color: REF},
   ]);
   playBtn.innerHTML = icon('play');
-  viewer.onEnd = () => (playBtn.innerHTML = icon('redo'));
+  viewer.onEnd = () => {
+    playBtn.innerHTML = icon('redo');
+    playBtn.setAttribute('aria-label', 'Replay memory example');
+  };
   const setPlay = (on) => {
     if (on) viewer.play();
     else viewer.pause();
     playBtn.innerHTML = on ? icon('pause') : icon('play');
+    playBtn.setAttribute('aria-label', on ? 'Pause memory example' : 'Play memory example');
   };
-  playBtn.addEventListener('click', () => setPlay(!viewer.playing));
+  playBtn.addEventListener('click', () => {
+    manual = true;
+    setPlay(!viewer.playing);
+  });
   slider.addEventListener('input', () => {
+    manual = true;
     setPlay(false);
     viewer.setStream(+slider.value);
   });
   cards.forEach((c) =>
     c.addEventListener('click', () => {
+      manual = true;
       setPlay(false);
       viewer.setStream(+c.dataset.i + 0.999);
     }),
   );
   onVisible(box, async () => {
-    sc = await viewer.load('cmp_v6_white', {az: 0, el: 8, r: 1.1});
-    // look between the trash can and the cabinet
-    const mid = sc.bitCentroid[0].clone().lerp(sc.bitCentroid[4], 0.5);
-    viewer.homePose = orbitPose(sc, {az: 0, el: 8, r: 1.1, target: mid});
-    viewer.setPose(viewer.homePose);
+    sc = await viewer.load('cmp_v6_white');
+    // Fit the full sweep while keeping the cabinet and trash can in the foreground.
+    const target = sc.bitCentroid[0].clone().lerp(sc.bitCentroid[4], 0.5);
+    const bounds = new THREE.Vector3(...sc.meta.rlo).lerp(new THREE.Vector3(...sc.meta.rhi), 0.5);
+    target.lerp(bounds, 0.75);
+    target.y = bounds.y + 0.05;
+    const fit = () => {
+      if (!box.clientWidth || viewer.userMoved) return;
+      const r = Math.max(0.95, 1.42 * box.clientHeight / box.clientWidth);
+      viewer.homePose = orbitPose(sc, {az: 0, el: 12, r, target});
+      viewer.setPose(viewer.homePose);
+    };
+    fit();
+    new ResizeObserver(fit).observe(box);
     slider.max = sc.meta.T - 1 + 0.999;
-    viewer.setStream(4.999);
-    setPlay(false);
+    viewer.setStream(reducedMotion.matches ? 4.999 : 0.999);
+    playOnEntry(box, () => {
+      if (!manual) setPlay(true);
+    });
   });
 }
 
 /* ================================================================== module 2a: proposals from spatial queries */
-const PROP_ITEMS = [
-  {type: 'img', x: 20, y: 24, w: 190, h: 137, src: `${FIG1}/rgb/002.jpg`, grid: 10, s: 0},
-  {type: 'label', x: 115, y: 168, w: 260, size: 21, s: 0, html: 'image features F<sup>vis</sup> ❄'},
-  {type: 'arrow', pts: [[214, 92], [276, 92]], color: D.vis, s: 0, d: 260},
-  {type: 'block', x: 280, y: 47, w: 220, h: 90, title: 'Grid pooling', sub: '10 × 10 cells', color: D.vis, fill: D.visSoft, s: 0, d: 330, act: 0},
-  {type: 'arrow', pts: [[504, 92], [566, 92]], color: D.query, s: 0, d: 660},
-  {type: 'tokens', x: 570, y: 80, n: 8, size: 24, gap: 7, color: D.query, fill: D.querySoft, s: 0, d: 860, label: '100 spatial queries q<sup>ROI</sup>'},
-  {type: 'arrow', pts: [[690, 146], [690, 202]], color: D.query, s: 1},
-  {type: 'plus', x: 690, y: 220, s: 1, d: 130},
-  {type: 'arrow', pts: [[900, 220], [712, 220]], color: D.text, s: 1, d: 260, dashed: true},
-  {type: 'label', x: 820, y: 232, w: 210, size: 18, color: D.text, s: 1, d: 400, html: 'inherited from t − 1<br>(3D matching, below)'},
-  {type: 'arrow', pts: [[690, 238], [690, 286]], color: D.query, s: 1, d: 500},
-  {type: 'block', x: 540, y: 290, w: 300, h: 100, title: 'Object decoder', sub: '× 4 layers · masked attention to image features', color: D.query, fill: D.querySoft, s: 1, d: 630, act: 1},
-  {type: 'arrow', pts: [[690, 394], [690, 440]], color: D.query, s: 1, d: 960},
-  {type: 'tokens', x: 570, y: 444, n: 8, size: 24, gap: 7, color: D.query, fill: '#fff', s: 1, d: 1160, label: 'object queries q<sup>obj</sup>', hl: [2, 5]},
-  {type: 'arrow', pts: [[115, 200], [115, 290]], color: D.vis, s: 2},
-  {type: 'block', x: 20, y: 294, w: 200, h: 96, title: 'Pixel decoder', sub: 'text-free · F<sup>obj</sup>', color: D.vis, fill: '#fff', s: 2, d: 130, act: 2},
-  {type: 'arrow', pts: [[115, 394], [115, 560], [392, 560]], color: D.vis, s: 2, d: 330},
-  {type: 'arrow', pts: [[690, 504], [690, 560], [428, 560]], color: D.query, s: 2, d: 330},
-  {type: 'dot', x: 410, y: 560, s: 2, d: 660},
-  {type: 'label', x: 410, y: 588, w: 640, size: 22, color: D.ink, s: 2, d: 860, html: 'proposal masks a<sub>t,i</sub> = φ(q<sub>i</sub>)<sup>⊤</sup>F<sup>obj</sup> + objectness o<sub>t,i</sub>'},
-];
-const PROP_CARDS = [
-  {title: 'Spatial queries', sub: 'Image features pooled on a 10 × 10 grid give 100 queries, each with its anchor.'},
-  {title: 'Object decoder', sub: 'Four layers; intermediate masks limit where each query looks.'},
-  {title: 'Proposals before language', sub: 'Every query predicts an object mask and an objectness score, without the expression.'},
-];
-
-function setupProposals() {
-  const host = $('#prop-dg');
-  if (!host) return;
-  const dg = buildDiagram(host, {w: 930, h: 630, items: PROP_ITEMS, minScale: 0.4});
-  const qx = new QueryExplorer($('#qx'));
-  stepPlayer($('#prop-cards'), {
-    cards: PROP_CARDS,
-    toggle: $('#prop-auto'),
-    onStep: (k, prev) => {
-      dg.setStep(k, k < prev);
-      qx.fromStep(k);
-    },
-  });
-}
-
 /** Hover any of the 100 spatial queries to see its language-independent proposal. */
 class QueryExplorer {
   constructor(root) {
     this.root = root;
     this.t = 2;
-    this.mode = 'anchors';
+    this.mode = 'props';
     this.hover = -1;
     this.pinned = false;
-    this.user = false;
     this.view = $('.qx-view', root);
     this.rgb = $('.qx-rgb', root);
     this.groups = $('.qx-groups', root);
@@ -226,11 +162,9 @@ class QueryExplorer {
       const q = +g.dataset.q;
       g.addEventListener('pointerenter', () => {
         if (this.pinned) return;
-        this.user = true;
         this.show(q);
       });
       g.addEventListener('click', () => {
-        this.user = true;
         this.pinned = !(this.pinned && this.hover === q);
         this.show(q);
       });
@@ -238,29 +172,20 @@ class QueryExplorer {
     this.svg.addEventListener('pointerleave', () => {
       if (!this.pinned) this.show(-1);
     });
-    this.frames.innerHTML = this.d.frames.map((_, t) => `<button class="chip" data-t="${t}">t = ${t + 1}</button>`).join('');
+    this.frames.innerHTML = this.d.frames.map((_, t) => `<button class="chip" data-t="${t}" aria-label="Frame ${t + 1}">${t + 1}</button>`).join('');
     $$('.chip', this.frames).forEach((c) =>
       c.addEventListener('click', () => {
-        this.user = true;
         this.setFrame(+c.dataset.t);
       }),
     );
-    this.modes.innerHTML = `<button class="chip" data-m="anchors">Query anchors</button><button class="chip" data-m="props">All proposals</button>`;
+    this.modes.innerHTML = `<button class="chip" data-m="anchors">Anchors</button><button class="chip" data-m="props">Proposals</button>`;
     $$('.chip', this.modes).forEach((c) =>
       c.addEventListener('click', () => {
-        this.user = true;
         this.setMode(c.dataset.m);
       }),
     );
     this.setFrame(this.t);
     this.setMode(this.mode);
-  }
-  fromStep(k) {
-    if (!this.d || this.user) {
-      this.stepMode = k === 2 ? 'props' : 'anchors';
-      return;
-    }
-    this.setMode(k === 2 ? 'props' : 'anchors');
   }
   setFrame(t) {
     this.t = t;
@@ -316,13 +241,6 @@ class QueryExplorer {
 }
 
 /* ================================================================== module 2b: 3D query inheritance */
-const INH_STEPS = [
-  {title: 'Lift each query to 3D', sub: 'c<sub>t,i</sub> = median of the reconstructed points around anchor i'},
-  {title: 'Same for the incoming view', sub: 'Both views share one 3D coordinate frame.'},
-  {title: 'Match to the nearest previous centroid', sub: 'j(i) = argmin<sub>j</sub> ‖c<sub>t,i</sub> − c<sub>t−1,j</sub>‖, accepted if closer than ρ'},
-  {title: 'Inherit the object feature', sub: 'q<sup>0</sup><sub>t,i</sub> = q<sup>ROI</sup><sub>t,i</sub> + δ<sub>t,i</sub> ψ<sub>3D</sub>(q<sup>obj</sup><sub>t−1,j(i)</sub>)'},
-  {title: 'One chain across the stream', sub: 'The target query links views 1 → 4 (model output).'},
-];
 const PREV = '#e69100';
 const CUR = '#202124';
 const CHAIN_COL = '#0a2f6b';
@@ -332,7 +250,7 @@ class InheritViewer {
   constructor(el, labels) {
     this.el = el;
     this.labels = labels;
-    this.step = 0;
+    this.step = 4;
     this.pair = 1; // views (pair, pair + 1), zero-based
     this.renderer = null;
     this.scene3 = new THREE.Scene();
@@ -340,7 +258,7 @@ class InheritViewer {
     this.visible = false;
     this.ready = false;
     this.rafId = 0;
-    this.tStep = performance.now();
+    this.tStep = null;
     new ResizeObserver(() => this.resize()).observe(el);
     new IntersectionObserver((e) => {
       const vis = e[0].isIntersecting;
@@ -487,7 +405,7 @@ class InheritViewer {
   }
   flyHome(instant = false) {
     const p = this.pose();
-    if (instant) {
+    if (instant || reducedMotion.matches) {
       this.camera.position.copy(p.pos);
       this.controls.target.copy(p.target);
       this.controls.update();
@@ -515,8 +433,17 @@ class InheritViewer {
     if (!this.visible || !this.ready || !this.renderer) return;
     this.rafId = requestAnimationFrame(() => this.loop());
     const now = performance.now();
-    const el = (now - this.tStep) / 1000; // seconds since the step started
+    const el = reducedMotion.matches ? 10 : this.tStep === null ? 0 : (now - this.tStep) / 1000;
+    const chainFrame = Math.min(3.999, 0.85 + el * 1.2);
     const k = this.step;
+    if (k === 4) {
+      // Show the two input views and centroid distance for the active link.
+      const pair = Math.max(0, Math.floor(chainFrame) - 1);
+      if (pair !== this.pair) {
+        this.pair = pair;
+        this.onPairChange();
+      }
+    }
     const [a, b] = [this.pair, this.pair + 1];
     const ch = this.d.chain;
     const tq = ch[b][1];
@@ -529,14 +456,14 @@ class InheritViewer {
     if (k === 0) stream = a - 0.01 + clamp01(el / 1.6);
     else if (k === 4) {
       fmin = 0;
-      stream = 3.99;
+      stream = chainFrame;
     } else stream = k === 1 ? b - 0.01 + clamp01(el / 1.6) : b + 0.99;
     const focus = k >= 3 ? clamp01(el / 0.6) : 0;
     this.mat.uniforms.uStream.value = stream;
     this.mat.uniforms.uFmin.value = fmin;
     this.mat.uniforms.uDim.value = k >= 3 ? 0.35 * focus + (k === 4 ? 0.35 : 0) : 0;
     this.mat.uniforms.uEn.value[0] = k >= 3 ? 0.55 * (k === 4 ? 1 : focus) : 0;
-    this.mat.uniforms.uTime.value = now / 1000;
+    this.mat.uniforms.uTime.value = Math.min(el, 3);
     this.sc.geometry.setDrawRange(0, this.sc.meta.offsets[Math.min(this.sc.meta.T, Math.floor(stream) + 1)]);
     // frustums
     const showA = k <= 2;
@@ -596,14 +523,12 @@ class InheritViewer {
     };
     if (k === 3) seg(a, b, clamp01((el - 0.2) / 0.6));
     if (k === 4) {
-      seg(0, 1, clamp01(el / 0.6));
-      seg(1, 2, clamp01((el - 0.4) / 0.6));
-      seg(2, 3, clamp01((el - 0.8) / 0.6));
+      for (let j = 1; j < nodes.length; j++) seg(j - 1, j, clamp01((chainFrame - j) / 0.8));
     }
     this.chain.visible = cp.length > 0;
     if (cp.length) this.chain.geometry.setPositions(cp);
     this.nodes.forEach((m, i) => {
-      const on = k === 3 ? i === a || i === b : k === 4 ? clamp01((el - i * 0.4) / 0.4) : 0;
+      const on = k === 3 ? i === a || i === b : k === 4 ? clamp01((chainFrame - i - 0.5) / 0.3) : 0;
       m.visible = on > 0;
       m.position.copy(nodes[i]);
       m.scale.setScalar(Math.max(0.01, +on));
@@ -614,7 +539,7 @@ class InheritViewer {
       m.position.copy(nodes[b]);
       m.scale.setScalar(Math.max(0.01, rk));
     });
-    this.packet.visible = k === 3 && el > 0.8;
+    this.packet.visible = !reducedMotion.matches && k === 3 && el > 0.8 && el < 2.1;
     if (this.packet.visible) {
       const pk = ((el - 0.8) % 1.3) / 1.3;
       this.packet.position.copy(nodes[a]).lerp(nodes[b], pk < 0.5 ? 4 * pk * pk * pk : 1 - Math.pow(-2 * pk + 2, 3) / 2);
@@ -657,7 +582,7 @@ class InheritViewer {
     const order = angs.map((a, i) => [a, i]).sort((x, y) => x[0] - y[0]);
     for (let j = 1; j < order.length; j++) if (order[j][0] - order[j - 1][0] < 1.3) order[j][0] = order[j - 1][0] + 1.3;
     order.forEach(([a, i]) => (angs[i] = a));
-    L.chain.forEach((l, i) => place(l, nodes[i], k === 4 && el > i * 0.4 + 0.3, Math.cos(angs[i]) * 52 - 24, Math.sin(angs[i]) * 40 - 10));
+    L.chain.forEach((l, i) => place(l, nodes[i], k === 4 && chainFrame > i + 0.75, Math.cos(angs[i]) * 52 - 24, Math.sin(angs[i]) * 40 - 10));
     // readout
     if (this.readout && (this.lastK !== k || this.lastPair !== this.pair)) {
       this.lastK = k;
@@ -689,56 +614,27 @@ function setupInherit() {
       markPair();
     }),
   );
+  v.onPairChange = markPair;
   markPair();
   const inhReset = $('#inh-reset');
   inhReset.innerHTML = icon('expand');
   inhReset.addEventListener('click', () => v.resetView());
   onVisible(box, async () => {
     await v.init();
-    stepPlayer($('#inh-steps'), {cards: INH_STEPS, vertical: true, toggle: $('#inh-auto'), interval: 4600, hold: 6500, onStep: (k) => v.setStep(k)});
+    playOnEntry(box, () => {
+      if (v.tStep === null) v.tStep = performance.now();
+    });
+    const mode = $('#inh-mode');
+    const inspect = () => {
+      pairs.hidden = mode.value === '4';
+      v.setStep(Number(mode.value));
+    };
+    mode.addEventListener('change', inspect);
+    if (Number(mode.value) !== v.step) inspect();
   });
 }
 
 /* ================================================================== module 2c: language-guided refinement */
-const REF_ITEMS = [
-  {type: 'tokens', x: 0, y: 148, n: 5, size: 24, gap: 7, color: D.query, fill: D.querySoft, s: 0},
-  {type: 'nulltok', x: 165, y: 148, s: 0, d: 330},
-  {type: 'label', x: 95, y: 182, w: 240, size: 20, s: 0, d: 200, html: 'candidates (from q<sup>obj</sup>)<br>+ a NULL query'},
-  {type: 'arrow', pts: [[196, 160], [256, 160]], color: D.query, s: 1},
-  {type: 'tokens', x: 288, y: 24, n: 6, size: 20, gap: 6, color: D.text, fill: D.textSoft, s: 1, labelBelow: false, label: 'words', hl: [3, 4]},
-  {type: 'arrow', pts: [[364, 50], [364, 106]], color: D.text, s: 1, d: 200},
-  {type: 'block', x: 260, y: 110, w: 240, h: 100, title: 'Text attention', color: D.text, fill: D.textSoft, s: 1, d: 130, act: 1},
-  {type: 'arrow', pts: [[504, 160], [546, 160]], color: D.query, s: 2},
-  {type: 'block', x: 550, y: 110, w: 290, h: 100, title: 'Mask-guided attention', sub: 'to MMB features · bias log m̄<sub>i</sub>', color: D.vis, fill: D.visSoft, s: 2, d: 130, act: 2},
-  {type: 'tokens', x: 612, y: 282, n: 6, size: 20, gap: 6, color: D.vis, fill: D.visSoft, s: 2, d: 200, label: 'MMB features'},
-  {type: 'arrow', pts: [[695, 278], [695, 214]], color: D.vis, s: 2, d: 330},
-  {type: 'arrow', pts: [[844, 160], [886, 160]], color: D.query, s: 3},
-  {type: 'block', x: 890, y: 110, w: 250, h: 100, title: 'Query self-attention', sub: 'candidates ↔ NULL', color: D.query, fill: D.querySoft, s: 3, d: 130, act: 3},
-  {type: 'group', x: 246, y: 92, w: 908, h: 136, s: 3, d: 400, tag: '× 4'},
-  {type: 'arrow', pts: [[1144, 160], [1170, 160], [1170, 80], [1196, 80]], color: D.query, s: 4},
-  {type: 'arrow', pts: [[1144, 160], [1170, 160], [1170, 230], [1196, 230]], color: D.query, s: 4},
-  {type: 'block', x: 1200, y: 42, w: 240, h: 76, title: 'Relevance head', sub: 's<sub>i</sub>, s<sub>∅</sub>', color: D.query, fill: '#fff', s: 4, d: 130, size: 22, act: 4},
-  {type: 'block', x: 1200, y: 192, w: 240, h: 76, title: 'Mask head', sub: 'on fused pixel features', color: D.query, fill: '#fff', s: 4, d: 130, size: 22},
-  {type: 'label', x: 1480, y: 40, w: 320, size: 24, align: 'left', color: D.ink, s: 4, d: 530, html: 'p<sub>t</sub> = σ(log mean<sub>i</sub> e<sup>s<sub>i</sub></sup> − s<sub>∅</sub>)'},
-  {type: 'label', x: 1480, y: 100, w: 320, size: 21, align: 'left', color: OURS, s: 4, d: 800, html: 'p<sub>t</sub> ≥ 0.5 → top query\'s mask'},
-  {type: 'label', x: 1480, y: 140, w: 320, size: 21, align: 'left', color: D.dim, s: 4, d: 1000, html: 'p<sub>t</sub> &lt; 0.5 → empty mask'},
-];
-const REF_CARDS = [
-  {title: 'Candidates + NULL', sub: 'Object queries become candidates; a learned NULL query stands for “target absent”.'},
-  {title: 'Read the expression', sub: 'Every candidate attends to the words.'},
-  {title: 'Look inside its proposal', sub: 'Attention to MMB features is biased toward each proposal; NULL sees the whole view.'},
-  {title: 'Compare with NULL', sub: 'Candidates and the NULL query attend to each other, four layers in total.'},
-  {title: 'Pick the referent — or none', sub: 'Candidate evidence vs. NULL gives visibility p<sub>t</sub>; the top query supplies the mask.'},
-];
-
-function setupRefine() {
-  const host = $('#ref-dg');
-  if (!host) return;
-  const dg = buildDiagram(host, {w: 1800, h: 330, items: REF_ITEMS});
-  stepPlayer($('#ref-cards'), {cards: REF_CARDS, onStep: (k, prev) => dg.setStep(k, k < prev), toggle: $('#ref-auto')});
-  setupRefineExample();
-}
-
 function setupRefineExample() {
   const root = $('#rx');
   if (!root) return;
@@ -794,6 +690,7 @@ function setupRefineExample() {
     $$('.pt', strip).forEach((b) =>
       b.addEventListener('click', () => {
         clearTimeout(phase);
+        if (reducedMotion.matches) return render(+b.dataset.t, 'final');
         render(+b.dataset.t, 'topk');
         phase = setTimeout(() => render(+b.dataset.t, 'final'), 900);
       }),
@@ -803,19 +700,9 @@ function setupRefineExample() {
 }
 
 export function setupMethod() {
-  const init = (section, setup) => {
-    const open = () => {
-      if (!section.open) return;
-      section.removeEventListener('toggle', open);
-      setup();
-    };
-    section.addEventListener('toggle', open);
-    open();
-  };
-  init($('#mod-mmb'), setupMMB);
-  init($('#mod-sqlr'), () => {
-    setupProposals();
-    setupInherit();
-    setupRefine();
-  });
+  setupMemoryExample();
+  new QueryExplorer($('#qx'));
+  setupInherit();
+  setupRefineExample();
+  setupModuleFigures();
 }

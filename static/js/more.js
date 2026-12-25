@@ -1,5 +1,4 @@
 // Task illustration and "More results": native viewers and charts built from Ground3R's streaming outputs.
-import {stepPlayer} from './diagram.js?v=20261225c';
 import {icon} from './icons.js?v=20261211';
 import {GalleryViewer, loadMeta, loadScene, pad, StreamViewer, THREE} from './viewer.js?v=20261211';
 
@@ -40,12 +39,6 @@ const bindPlayer = (viewer, {play, slider, counter, T}) => {
 };
 
 /* ================================================================== task: look-alikes and a target that leaves the view */
-const CH_CARDS = [
-  {title: 'Look-alike objects', sub: 'Two blue couches and four blue armchairs share the room (markers: ScanNet labels).'},
-  {title: 'Only one fits the words', sub: 'The couch between two round tables, next to the right wall.'},
-  {title: 'It leaves the view — and returns', sub: 'Camera path: <b class="c-ours">target in view</b> · <span class="muted">out of view</span>. Earlier context must be remembered.'},
-];
-
 function setupChallenge() {
   const box = $('#ch-canvas');
   if (!box) return;
@@ -55,6 +48,7 @@ function setupChallenge() {
   let step = -1;
   let pts = [];
   const viewer = new StreamViewer(box, {
+    autoRotate: false,
     gizmo: false,
     onFrame: (i) => {
       if (!sc || step !== 2) return;
@@ -105,7 +99,16 @@ function setupChallenge() {
     pts = [...sc.meta.extra['1'], ...sc.meta.extra['2']].map((c) => new THREE.Vector3(...c).add(up));
     marks.innerHTML = pts.map((_, j) => `<div class="mk ${j === pts.length - 1 ? 'target' : ''}"><span></span></div>`).join('');
     viewer.trailColors = sc.meta.exprs[0].gt.map((v) => new THREE.Color(v ? OURS : '#b9bdc3'));
-    stepPlayer($('#ch-cards'), {cards: CH_CARDS, toggle: $('#ch-auto'), interval: 4200, hold: 10500, onStep: setStep});
+    const options = $$('#ch-modes button');
+    const choose = (k) => {
+      options.forEach((btn, i) => {
+        btn.classList.toggle('active', i === k);
+        btn.setAttribute('aria-pressed', String(i === k));
+      });
+      setStep(k);
+    };
+    options.forEach((btn, i) => btn.addEventListener('click', () => choose(i)));
+    choose(1);
   });
 }
 

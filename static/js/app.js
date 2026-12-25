@@ -1,7 +1,7 @@
-import {setupApps} from './apps.js?v=20261225c';
+import {setupApps} from './apps.js?v=20261225d';
 import {icon} from './icons.js?v=20261211';
-import {setupMethod} from './method.js?v=20261225c';
-import {setupMore} from './more.js?v=20261225c';
+import {setupMethod} from './method.js?v=20261225e';
+import {setupMore} from './more.js?v=20261225d';
 import {applyHighlights, CompareViewer, loadScene, prefetchScene, setBoxLoading, StreamViewer} from './viewer.js?v=20261211';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -494,14 +494,6 @@ function setupChrome() {
   window.addEventListener('scroll', updateTop, {passive: true});
   updateTop();
   topBtn.addEventListener('click', () => window.scrollTo({top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth'}));
-  const openSection = () => {
-    if (location.hash === '#abstract') $('.paper-abstract').open = true;
-    if (['#mod-mmb', '#mod-sqlr'].includes(location.hash)) $(location.hash).open = true;
-  };
-  $('#exploreMenu a[href="#abstract"]').addEventListener('click', () => { $('.paper-abstract').open = true; });
-  window.addEventListener('hashchange', openSection);
-  openSection();
-
   // BibTeX copy
   const copyBtn = $('#copyBibBtn');
   const bibCode = $('#bibtex-code');

@@ -1,6 +1,5 @@
 // Applications: smart glasses (scene + people + targets) and embodied AI (simulated approach, real grasp),
 // replayed from recordings with the model's saved outputs (see media/apps/README.md for provenance).
-import {buildDiagram, D, stepPlayer} from './diagram.js?v=20261225c';
 import {icon} from './icons.js?v=20261211';
 import {Beacon, BODY_COLORS, BodyLayer, causalCentroids, pad, StreamViewer, THREE} from './viewer.js?v=20261211';
 
@@ -106,35 +105,6 @@ function setupGlasses() {
   onVisible(box, () => select(0));
 }
 
-/* ================================================================== embodied: one model instead of a stack */
-const PIPE_ITEMS = (() => {
-  const grey = '#8a9098';
-  const it = [];
-  const blk = (x, y, w, h, title, sub, color, fill, s, d, extra = {}) => it.push({type: 'block', x, y, w, h, title, sub, color, fill, s, d, size: 22, ...extra});
-  const arr = (pts, color, s, d) => it.push({type: 'arrow', pts, color, s, d});
-  it.push({type: 'label', x: 0, y: 0, w: 900, align: 'left', size: 22, color: D.dim, s: 0, html: 'A common perception stack for mobile manipulation'});
-  blk(0, 40, 200, 86, 'Head camera', 'RGB stream', grey, '#f4f5f6', 0, 0);
-  arr([[204, 83], [252, 83]], grey, 0, 120);
-  blk(256, 40, 290, 86, 'Depth Anything 3', 'depth + camera pose', grey, '#f4f5f6', 0, 200);
-  arr([[550, 83], [598, 83]], grey, 0, 320);
-  blk(602, 40, 260, 86, 'SAM 3', 'text prompt → 2D masks', grey, '#f4f5f6', 0, 400);
-  arr([[866, 83], [914, 83]], grey, 0, 520);
-  blk(918, 40, 260, 86, 'Fuse + track in 3D', 'glue code, per frame', grey, '#f4f5f6', 0, 600);
-  arr([[1182, 83], [1230, 83]], grey, 0, 720);
-  it.push({type: 'label', x: 1240, y: 68, w: 200, align: 'left', size: 22, color: D.dim, s: 0, d: 760, html: 'target in 3D'});
-  it.push({type: 'label', x: 0, y: 190, w: 900, align: 'left', size: 22, color: OURS, s: 1, html: 'Ground3R: one streaming model'});
-  blk(0, 230, 200, 120, 'Head camera', 'RGB stream', grey, '#f4f5f6', 1, 0);
-  arr([[204, 290], [252, 290]], OURS, 1, 120);
-  blk(256, 230, 606, 120, 'Ground3R', 'one pass per frame · recurrent memory', OURS, '#eef5fc', 1, 200, {size: 28, act: 1});
-  ['3D map', 'robot pose', 'target mask + visibility'].forEach((t, i) => {
-    arr([[866, 290], [892, 290], [892, 246 + i * 44], [914, 246 + i * 44]], OURS, 1, 400 + i * 80);
-    blk(918, 228 + i * 44, 260, 36, t, '', OURS, '#fff', 1, 460 + i * 80, {size: 19});
-  });
-  arr([[1182, 290], [1230, 290]], OURS, 1, 760);
-  it.push({type: 'label', x: 1240, y: 275, w: 200, align: 'left', size: 22, color: OURS, s: 1, d: 800, html: 'target in 3D'});
-  return it;
-})();
-
 /* ================================================================== embodied: replayed episodes */
 const ROBOT = [
   {
@@ -167,18 +137,6 @@ const ROBOT = [
 function setupRobot() {
   const box = $('#rb-canvas');
   if (!box) return;
-  const dg = buildDiagram($('#rb-dg'), {w: 1440, h: 360, items: PIPE_ITEMS, minScale: 0.45});
-  stepPlayer($('#rb-cards'), {
-    cards: [
-      {title: 'A stack of models', sub: 'Depth, segmentation and 3D fusion are separate models glued together per frame.'},
-      {title: 'One streaming model', sub: 'Ground3R returns the map, the camera pose and the target (with visibility) in a single pass.'},
-    ],
-    onStep: (k, prev) => dg.setStep(k, k < prev),
-    interval: 4200,
-    hold: 7000,
-    toggle: $('#rb-auto'),
-  });
-
   const slider = $('#rb-slider');
   const counter = $('#rb-counter');
   const rgb = $('#rb-rgb');

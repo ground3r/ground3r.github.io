@@ -6,9 +6,9 @@ Static GitHub Pages site for **Ground3R: Streaming 3D Referring Expression Segme
 
 The summary leads into a synchronized RGB and 3D viewer. Select a room with the tabs or arrows, or use the room menu on narrow screens. The viewer plays once. With reduced motion enabled, it opens on the reconstructed scene and waits for replay.
 
-The method overview links to the full-resolution diagram. Open either module to inspect individual steps or start playback. The diagrams and their WebGL examples load on demand.
+The Overview links to the full paper diagram. Four inline figures connect the memory, proposals, 3D matching and refinement steps to saved model outputs. The diagrams play once on entry. Their point clouds use the existing WebGL viewers. The memory diagram illustrates the first and fifth views of an eight-frame stream. In the armchair example the matched views update with the 3D chain. Reduced motion shows finished diagrams.
 
-Instrument Sans is served locally under the SIL Open Font License in `static/fonts/`. The summary and expressions use a system serif font. The viewer decompresses point clouds in the browser and loads video on request.
+Instrument Sans is served locally under the SIL Open Font License in `static/fonts/`. The same family is used throughout the page, including the module labels. The viewer decompresses point clouds in the browser and loads video on request.
 
 ## Camera-ready examples
 
