@@ -1,7 +1,4 @@
-import {setupApps} from './apps.js?v=20261225d';
 import {icon} from './icons.js?v=20261211';
-import {setupMethod} from './method.js?v=20261225e';
-import {setupMore} from './more.js?v=20261225d';
 import {applyHighlights, CompareViewer, loadScene, prefetchScene, setBoxLoading, StreamViewer} from './viewer.js?v=20261211';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -272,89 +269,6 @@ function setupCompare() {
   io.observe(root);
 }
 
-/* ------------------------------------------------------------------ online vs. offline timeline */
-function setupTimeline() {
-  const root = $('#online-timeline');
-  if (!root) return;
-  const N = 8;
-  const rows = [
-    {key: 'offline', title: 'Offline 3D-RES', sub: 'waits for the complete scan'},
-    {key: 'causal', title: 'Causal re-processing', sub: 'e.g. MVGGT-causal: recomputes all frames seen so far'},
-    {key: 'ours', title: 'Ground3R (online)', sub: 'one constant-size update per frame, memory carried forward'},
-  ];
-  root.innerHTML = `
-    <div class="tl-head"><div></div>${Array.from({length: N}, (_, i) => `<div class="tl-frame">t=${i + 1}</div>`).join('')}</div>
-    ${rows
-      .map(
-        (r) => `<div class="tl-row ${r.key}">
-          <div class="tl-name"><b>${r.title}</b><span>${r.sub}</span></div>
-          ${Array.from({length: N}, (_, i) => `<div class="tl-cell" data-i="${i}"><div class="work"></div><div class="out"></div></div>`).join('')}
-        </div>`,
-      )
-      .join('')}`;
-  let timer;
-  const draw = (cur) => {
-    rows.forEach((r) => {
-      $$(`.tl-row.${r.key} .tl-cell`, root).forEach((cell, i) => {
-        const arrived = i <= cur;
-        cell.classList.toggle('arrived', arrived);
-        const work = cell.querySelector('.work');
-        const out = cell.querySelector('.out');
-        let w = 0;
-        let o = false;
-        if (r.key === 'offline') {
-          w = cur >= N ? 1 : 0;
-          o = cur >= N;
-        } else if (r.key === 'causal') {
-          w = i <= cur && cur < N ? 1 : 0;
-          o = i <= Math.min(cur, N - 1);
-        } else {
-          w = i === cur ? 1 : 0;
-          o = i <= Math.min(cur, N - 1);
-        }
-        work.classList.toggle('on', !!w);
-        out.classList.toggle('on', o);
-      });
-    });
-  };
-  draw(N - 1);
-  $('#timeline-replay').addEventListener('click', () => {
-    clearTimeout(timer);
-    const step = (i) => {
-      draw(i);
-      if (i < N) timer = setTimeout(() => step(i + 1), 750);
-    };
-    step(0);
-  });
-}
-
-function setupLatency() {
-  const root = $('#latency');
-  if (!root) return;
-  const lanes = [
-    {name: 'Ground3R', ms: 128.0, ours: true},
-    {name: '2D-Lift (OnlineRefer)', ms: 174.3},
-    {name: 'MVGGT-streaming', ms: 217.3},
-    {name: '2D-Lift (StreamingRVOS-1B)', ms: 622.7},
-    {name: 'Two-Stage (CUT3R+MTU3D)', ms: 661.7},
-    {name: 'Causal prefix re-processing', ms: 3112.3},
-  ];
-  root.innerHTML = lanes
-    .map(
-      (l) => `<div class="lane ${l.ours ? 'ours' : ''}">
-        <div class="lane-name">${l.name}</div>
-        <div class="lane-bar"><div class="fill"></div></div>
-        <div class="lane-ms">${l.ms.toFixed(1)} ms</div>
-      </div>`,
-    )
-    .join('');
-  const fills = $$('.fill', root);
-  const max = Math.max(...lanes.map((l) => l.ms));
-  lanes.forEach((lane, i) => {
-    fills[i].style.width = `${100 * lane.ms / max}%`;
-  });
-}
-
 /* ------------------------------------------------------------------ results explorer */
 const METHODS = [
   {name: '2D-Lift (ReferDINO)', offline: true, v: [34.5, 34.3, 32.5, 24.7, 24.6, 23.6, 18.5, 20.2, 21.9, 28.4, 34.3, 29.6], all: 26.5},
@@ -449,44 +363,22 @@ function setupPatterns() {
   new IntersectionObserver((es) => es[0].isIntersecting && root.classList.add('play'), {threshold: 0.25}).observe(root);
 }
 
-/* ------------------------------------------------------------------ Video, contents and BibTeX */
+/* ------------------------------------------------------------------ Video, navigation and BibTeX */
 function setupChrome() {
-  // Video big play button
-  const vid = $('#main-video');
-  const big = $('#big-play');
-  if (vid && big) {
-    big.addEventListener('click', () => vid.play());
-    vid.addEventListener('play', () => big.classList.add('hide'));
-    vid.addEventListener('pause', () => {
-      if (vid.currentTime === 0) big.classList.remove('hide');
+  const dialog = $('#video');
+  if (dialog) {
+    const video = $('#main-video');
+    function syncVideo() {
+      if (location.hash === '#video') {
+        if (!dialog.open) dialog.showModal();
+      } else if (dialog.open) dialog.close();
+    }
+    dialog.addEventListener('close', () => {
+      video.pause();
+      if (location.hash === '#video') history.replaceState(null, '', location.pathname + location.search);
     });
-    vid.addEventListener('ended', () => big.classList.remove('hide'));
-  }
-
-  // Table of contents
-  const expBtn = $('#exploreBtn');
-  const expMenu = $('#exploreMenu');
-  if (expBtn && expMenu) {
-    const closeMenu = () => {
-      expMenu.hidden = true;
-      expBtn.setAttribute('aria-expanded', 'false');
-    };
-    expBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const open = expMenu.hidden;
-      expMenu.hidden = !open;
-      expBtn.setAttribute('aria-expanded', String(open));
-    });
-    expMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
-    document.addEventListener('click', (e) => {
-      if (!expMenu.hidden && !expMenu.contains(e.target) && e.target !== expBtn) closeMenu();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !expMenu.hidden) {
-        closeMenu();
-        expBtn.focus();
-      }
-    });
+    window.addEventListener('hashchange', syncVideo);
+    syncVideo();
   }
 
   const topBtn = $('#scrollTopBtn');
@@ -523,10 +415,10 @@ function setupChrome() {
 setupChrome();
 setupDemo();
 setupCompare();
-setupTimeline();
-setupLatency();
-setupResults();
-setupPatterns();
-setupMethod();
-setupMore();
-setupApps();
+if ($('#mod-mmb')) {
+  setupResults();
+  setupPatterns();
+  import('./method.js?v=20261225e').then(m => m.setupMethod());
+  import('./more.js?v=20261225d').then(m => m.setupMore());
+  import('./apps.js?v=20261225d').then(m => m.setupApps());
+}

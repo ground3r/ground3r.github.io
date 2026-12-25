@@ -6,9 +6,11 @@ Static GitHub Pages site for **Ground3R: Streaming 3D Referring Expression Segme
 
 The summary leads into a synchronized RGB and 3D viewer. Select a room with the tabs or arrows, or use the room menu on narrow screens. The viewer plays once. With reduced motion enabled, it opens on the reconstructed scene and waits for replay.
 
-The Overview links to the full paper diagram. Four inline figures connect the memory, proposals, 3D matching and refinement steps to saved model outputs. The diagrams play once on entry. Their point clouds use the existing WebGL viewers. The memory diagram illustrates the first and fifth views of an eight-frame stream. In the armchair example the matched views update with the 3D chain. Reduced motion shows finished diagrams.
+The homepage keeps the original architecture image, synchronized comparisons, a StreamRefer summary table and two static SVG plots. The video opens from the navigation bar. Inter is served locally under the SIL Open Font License in `static/fonts/`.
 
-Instrument Sans is served locally under the SIL Open Font License in `static/fonts/`. The same family is used throughout the page, including the module labels. The viewer decompresses point clouds in the browser and loads video on request.
+The two plots follow the camera-ready appendix's sequence-length experiment. The source series are the non-reset Ground3R run and MVGGT-causal in the project's `artwork/supplementary/plot_results.py`. Points are measured at powers of two, with no extrapolation after the baseline runs out of memory. The table reports a separate end-to-end timing measurement for frame 32.
+
+`details.html` contains the four interactive module figures, abstract, benchmark, breakdowns, ablations and additional demos. Legacy links such as `/#mod-mmb` redirect there. The homepage does not load the module viewers.
 
 ## Camera-ready examples
 
