@@ -1,8 +1,8 @@
 import {setupApps} from './apps.js?v=20261211';
 import {icon} from './icons.js?v=20261211';
-import {setupMethod} from './method.js?v=20261225';
+import {setupMethod} from './method.js?v=20261225b';
 import {setupMore} from './more.js?v=20261211';
-import {prefetchScene, StreamViewer} from './viewer.js?v=20261211';
+import {applyHighlights, CompareViewer, prefetchScene, StreamViewer} from './viewer.js?v=20261211';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -146,21 +146,102 @@ function setupDemo() {
 }
 
 /* ------------------------------------------------------------------ qualitative comparison */
+const CASES = [
+  ['chair', 'Wooden chair', 1.12], ['sofa', 'Sofa', 1.23], ['cabinet', 'Kitchen cabinet', 1.05],
+  ['monitor', 'Monitor', 1.32], ['door', 'Door', 1.18], ['white', 'White cabinet', 1.1], ['black', 'Black cabinet', 1.1],
+].map(([id, label, r]) => ({name: 'cmp_v6_' + id, label, view: {az: 0, el: 0, r}}));
+const PANELS = [
+  {bit: 2, color: '#a020c4', label: '2D-Lift (OnlineRefer)'},
+  {bit: 1, color: '#e53935', label: 'MVGGT-streaming'},
+  {bit: 0, color: '#0071e3', label: 'Ground3R (ours)'},
+  {bit: 3, color: '#00a573', label: 'Ground truth'},
+];
+
 function setupCompare() {
-  const buttons = $$('#cmp-cases button');
-  const panel = $('#cmp-panel');
-  const descriptions = [
-    'second wooden chair from the wall', 'leather sofa between two lamps',
-    'kitchen cabinet beside the refrigerator', 'white monitor on the left', 'rightmost door on the northern wall',
-  ];
-  buttons.forEach((button, i) => button.addEventListener('click', () => {
-    buttons.forEach((b) => {
-      b.classList.toggle('active', b === button);
-      b.setAttribute('aria-pressed', String(b === button));
-    });
-    panel.href = panel.children[0].src = `static/images/comparison-${i}.webp`;
-    panel.children[0].alt = 'Predictions for the ' + descriptions[i];
-  }));
+  const root = $('#compare');
+  if (!root) return;
+  const box = $('#cmp-canvas');
+  const slider = $('#cmp-slider');
+  const playBtn = $('#cmp-play');
+  const rgb = $('#cmp-rgb');
+  const counter = $('#cmp-counter');
+  const text = $('#cmp-text');
+  let sc = null;
+  let last = -1;
+
+  playBtn.innerHTML = `${icon('play')}<span>Play</span>`;
+
+  const viewer = new CompareViewer(box, PANELS, {
+    onFrame: (i, s) => {
+      if (!sc) return;
+      slider.value = s;
+      if (i === last) return;
+      last = i;
+      rgb.src = `${sc.base}/rgb/${pad(i)}.jpg`;
+      counter.textContent = `frame ${i + 1} / ${sc.meta.T}`;
+    },
+  });
+  viewer.onEnd = () => (playBtn.innerHTML = `${icon('redo')}<span>Replay</span>`);
+  $('#cmp-labels').innerHTML = PANELS.map((p) => `<div class="cmp-label" style="color:${p.color}">${p.label}</div>`).join('');
+
+  const online = PANELS[0];
+  const twoStage = {bit: 5, color: '#5855d5', label: 'Two-Stage (CUT3R+MTU3D)'};
+  $('#cmp-two-stage').addEventListener('change', (event) => {
+    const first = event.target.checked ? twoStage : online;
+    PANELS[0] = first;
+    const label = $('#cmp-labels .cmp-label');
+    label.textContent = first.label;
+    label.style.color = first.color;
+    if (viewer.mats) applyHighlights(viewer.mats[0], [first]);
+  });
+
+  async function select(k) {
+    const c = CASES[k];
+    $$('#cmp-cases .chip').forEach((b, j) => b.classList.toggle('active', j === k));
+    viewer.pause();
+    sc = await viewer.load(c.name, c.view);
+    // Keep the paper camera until the reader rotates the views.
+    viewer.controls.autoRotate = false;
+    viewer.speed = Math.min(2.2, sc.meta.T / 3);
+    slider.max = sc.meta.T - 1 + 0.999;
+    text.innerHTML = `“${highlightText(sc.meta.text, sc.meta.label, '#0071e3')}”`;
+    last = -1;
+    viewer.setStream(0);
+    viewer.play();
+    playBtn.innerHTML = `${icon('pause')}<span>Pause</span>`;
+  }
+
+  $('#cmp-cases').innerHTML = CASES.map((c, k) => `<button class="chip" type="button" data-k="${k}">${c.label}</button>`).join('');
+  $$('#cmp-cases .chip').forEach((b) => {
+    b.addEventListener('click', () => select(+b.dataset.k));
+    b.addEventListener('pointerenter', () => prefetchScene(CASES[+b.dataset.k].name), {once: true});
+  });
+
+  playBtn.addEventListener('click', () => {
+    if (viewer.playing) {
+      viewer.pause();
+      playBtn.innerHTML = `${icon('play')}<span>Play</span>`;
+    } else {
+      viewer.play();
+      playBtn.innerHTML = `${icon('pause')}<span>Pause</span>`;
+    }
+  });
+  slider.addEventListener('input', () => {
+    viewer.pause();
+    playBtn.innerHTML = `${icon('play')}<span>Play</span>`;
+    viewer.setStream(+slider.value);
+  });
+
+  const io = new IntersectionObserver(
+    (es) => {
+      if (es[0].isIntersecting) {
+        io.disconnect();
+        select(0);
+      }
+    },
+    {rootMargin: '400px'},
+  );
+  io.observe(root);
 }
 
 /* ------------------------------------------------------------------ online vs. offline timeline */

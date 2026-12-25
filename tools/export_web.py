@@ -53,12 +53,13 @@ APPS = {
 }
 # Robot runs (Galaxea Open-World, media/apps_nav_v3_20261002) are packed from the promo caches as they are.
 APP_SOURCES = {}
-# comparison cases: bits 1 ours, 2 MVGGT-causal, 4 2D-Lift (OnlineRefer), 8 GT, 16 reference (GT label)
+# Camera-ready Figure 3 and memory cases. Mask bits in tools/prep_cmp.py.
 CMP = {
-    "cmp_stool": ("cmp_short_02_stool", "orange stool"),
-    "cmp_tvset": ("cmp_short_00_cabinet", "tv set"),
-    "cmp_cabinet": ("cmp_short_01_cabinet", "white cabinet"),
-    "cmp_curtain": ("cmp_memory_13_curtain", "curtains"),
+    "cmp_v6_" + key: ("cmp_v6_" + key, label)
+    for key, label in [
+        ("chair", "wooden chair"), ("sofa", "leather sofa"), ("cabinet", "kitchen cabinet"),
+        ("monitor", "white monitor"), ("door", "door"), ("white", "white cabinet"), ("black", "black cabinet"),
+    ]
 }
 
 

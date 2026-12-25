@@ -6,7 +6,7 @@ import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {buildDiagram, D, stepPlayer} from './diagram.js?v=20261211';
 import {icon} from './icons.js?v=20261211';
-import {applyHighlights, Frustum, loadScene, makeMaterial, orbitPose, pad, setBoxLoading, THREE, unproject} from './viewer.js?v=20261211';
+import {applyHighlights, Frustum, loadScene, makeMaterial, orbitPose, pad, setBoxLoading, StreamViewer, THREE, unproject} from './viewer.js?v=20261211';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -174,6 +174,59 @@ function setupMMB() {
   if (!host) return;
   const dg = buildDiagram(host, {w: 1776, h: 590, items: MMB_ITEMS});
   stepPlayer($('#mmb-cards'), {cards: MMB_CARDS, onStep: (k, prev) => dg.setStep(k, k < prev), toggle: $('#mmb-auto')});
+  setupMemoryExample();
+}
+
+/** Cabinet case: the trash can named in the expression is seen first and remembered. */
+function setupMemoryExample() {
+  const box = $('#mmb-canvas');
+  if (!box) return;
+  const slider = $('#mmb-slider');
+  const counter = $('#mmb-counter');
+  const playBtn = $('#mmb-play');
+  const cards = $$('#mmb-frames .fcard');
+  let sc = null;
+  const viewer = new StreamViewer(box, {
+    autoRotate: false,
+    onFrame: (i, s) => {
+      if (!sc) return;
+      slider.value = s;
+      counter.textContent = `frame ${i + 1} / ${sc.meta.T}`;
+      cards.forEach((c) => c.classList.toggle('current', +c.dataset.i === i));
+    },
+  });
+  viewer.speed = 2;
+  viewer.setHighlights([
+    {bit: 0, color: OURS},
+    {bit: 4, color: REF},
+  ]);
+  playBtn.innerHTML = icon('play');
+  viewer.onEnd = () => (playBtn.innerHTML = icon('redo'));
+  const setPlay = (on) => {
+    if (on) viewer.play();
+    else viewer.pause();
+    playBtn.innerHTML = on ? icon('pause') : icon('play');
+  };
+  playBtn.addEventListener('click', () => setPlay(!viewer.playing));
+  slider.addEventListener('input', () => {
+    setPlay(false);
+    viewer.setStream(+slider.value);
+  });
+  cards.forEach((c) =>
+    c.addEventListener('click', () => {
+      setPlay(false);
+      viewer.setStream(+c.dataset.i + 0.999);
+    }),
+  );
+  onVisible(box, async () => {
+    sc = await viewer.load('cmp_v6_white', {az: 0, el: 8, r: 1.1});
+    // look between the trash can and the cabinet
+    const mid = sc.bitCentroid[0].clone().lerp(sc.bitCentroid[4], 0.5);
+    viewer.homePose = orbitPose(sc, {az: 0, el: 8, r: 1.1, target: mid});
+    viewer.setPose(viewer.homePose);
+    slider.max = sc.meta.T - 1 + 0.999;
+    setPlay(true);
+  });
 }
 
 /* ================================================================== module 2a: proposals from spatial queries */

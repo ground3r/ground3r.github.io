@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/site.css?v=20261225">
+  <link rel="stylesheet" href="static/css/site.css?v=20261225b">
   <link rel="preload" as="image" href="static/images/video_poster.jpg" fetchpriority="high">
 
   <script>document.documentElement.classList.add('js');</script>
@@ -49,7 +49,7 @@
     }
   }
   </script>
-  <script type="module" src="static/js/app.js?v=20261225"></script>
+  <script type="module" src="static/js/app.js?v=20261225b"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -144,7 +144,7 @@
         <div class="device-frame" id="heroFrame">
           <div class="video-shell">
             <video id="main-video" controls playsinline preload="none" poster="static/images/video_poster.jpg">
-              <source src="static/videos/ground3r_video.mp4?v=20261225" type="video/mp4">
+              <source src="static/videos/ground3r_video.mp4?v=20261225b" type="video/mp4">
             </video>
             <button class="big-play" id="big-play" type="button" aria-label="Play overview video">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.2L19.5 12 7 18.8z"/></svg>
@@ -324,8 +324,8 @@
           <div id="arch-view" class="arch-view">
             <div id="arch-canvas" class="arch-canvas">
               <picture>
-                <source srcset="static/images/architecture.webp?v=20261225" type="image/webp">
-                <img src="static/images/architecture.png?v=20261225" alt="Ground3R architecture diagram" loading="lazy" decoding="async">
+                <source srcset="static/images/architecture.webp?v=20261225b" type="image/webp">
+                <img src="static/images/architecture.png?v=20261225b" alt="Ground3R architecture diagram" loading="lazy" decoding="async">
               </picture>
               <div id="arch-spot" class="arch-spot"></div>
             </div>
@@ -342,9 +342,38 @@
           <p class="mod-lead">A language-conditioned recurrent state runs alongside the frozen backbone. In each of four stages the current view writes into it and reads historical context back, so what was seen earlier stays available.</p>
           <div id="mmb-dg" class="dg-host"></div>
           <div id="mmb-cards"></div>
-          <a href="static/images/memory-v6.webp" class="paper-panel">
-            <img src="static/images/memory-v6.webp" width="1280" height="720" loading="lazy" alt="An earlier trash can identifies the white cabinet in frame 5. A bed identifies the black cabinet in frame 9.">
-          </a>
+          <div class="example">
+            <div class="ex-title">Example: context from an earlier view</div>
+            <div class="ex-grid">
+              <div class="ex-text">
+                <div class="quote">“to the right of the <b class="c-ours">white cabinet</b> is a <b class="c-ref">black trash can</b>. on top of the cabinet is a printer.”</div>
+                <div id="mmb-frames" class="fcards">
+                  <button class="fcard" type="button" data-i="0">
+                    <img src="static/data/cmp_v6_white/rgb/000.jpg" alt="Frame 1 showing the black trash can" loading="lazy" decoding="async">
+                    <span>t = 1 · the <b class="c-ref">black trash can</b> is in view</span>
+                  </button>
+                  <button class="fcard" type="button" data-i="4">
+                    <span class="fimg">
+                      <img src="static/data/cmp_v6_white/rgb/004.jpg" alt="Frame 5 showing the grounded white cabinet" loading="lazy" decoding="async">
+                      <i class="mask" style="-webkit-mask-image:url(static/data/cmp_v6_white/mask/0/004.png);mask-image:url(static/data/cmp_v6_white/mask/0/004.png)"></i>
+                    </span>
+                    <span>t = 5 · <b class="c-ours">white cabinet</b> identified</span>
+                  </button>
+                </div>
+                <p class="note">The trash can appears in the first frame. Ground3R uses this spatial reference to locate the white cabinet in a later view. <span class="muted">Amber marks the ScanNet reference object. Blue shows the predicted target mask.</span></p>
+              </div>
+              <div class="ex-3d">
+                <div id="mmb-canvas" class="canvas-box short">
+                  <div class="loading"><span>Loading scene…</span><div class="loading-bar"><i></i></div></div>
+                </div>
+                <div class="player compact">
+                  <button id="mmb-play" class="pbtn icon" type="button" aria-label="Play or pause"></button>
+                  <input id="mmb-slider" type="range" min="0" max="1" step="0.001" value="0" aria-label="Timeline">
+                  <span id="mmb-counter" class="counter">frame 1 / 8</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Module 2 -->
@@ -522,19 +551,30 @@
       <div class="wrap">
         <div class="sec-head rv">
           <h2>Qualitative comparison</h2>
-          <p class="sec-sub">Select a target to compare the original scene, ground truth and four online predictions. Ground3R masks appear in blue.</p>
+          <p class="sec-sub">All online methods receive the same RGB frames in the same order. Each method's per-frame masks are shown on the same reconstruction to compare grounding directly. Drag to rotate all four views together.</p>
         </div>
         <div class="surface rv">
-          <div class="chips" id="cmp-cases" role="group" aria-label="Comparison target">
-            <button class="chip active" type="button" aria-pressed="true">Wooden chair</button>
-            <button class="chip" type="button" aria-pressed="false">Sofa</button>
-            <button class="chip" type="button" aria-pressed="false">Cabinet</button>
-            <button class="chip" type="button" aria-pressed="false">Monitor</button>
-            <button class="chip" type="button" aria-pressed="false">Door</button>
+          <div class="cmp-grid">
+            <div class="cmp-main">
+              <div id="cmp-canvas" class="canvas-box tall">
+                <div class="loading"><span>Loading comparison…</span><div class="loading-bar"><i></i></div></div>
+                <div id="cmp-labels" class="cmp-labels"></div>
+              </div>
+              <div class="player">
+                <button id="cmp-play" class="pbtn" type="button">Pause</button>
+                <input id="cmp-slider" type="range" min="0" max="1" step="0.001" value="0" aria-label="Comparison timeline">
+                <span id="cmp-counter" class="counter">frame 1 / 1</span>
+              </div>
+            </div>
+            <aside class="demo-side">
+              <div class="side-label">Case</div>
+              <div id="cmp-cases" class="chips"></div>
+              <label class="toggle"><input type="checkbox" id="cmp-two-stage"> Show Two-Stage in place of 2D-Lift</label>
+              <div id="cmp-text" class="expr-text"></div>
+              <div class="side-label">Current RGB input</div>
+              <div class="rgb-card"><img id="cmp-rgb" alt="Current comparison input frame" decoding="async"></div>
+            </aside>
           </div>
-          <a class="paper-panel" id="cmp-panel" href="static/images/comparison-0.webp">
-            <img src="static/images/comparison-0.webp" width="1280" height="720" loading="lazy" alt="Predictions for the second wooden chair from the wall">
-          </a>
         </div>
       </div>
     </section>

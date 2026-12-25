@@ -1,6 +1,6 @@
 # Ground3R Project Page
 
-Static GitHub Pages site for **Ground3R: Streaming 3D Referring Expression Segmentation with Recurrent Multimodal Memory**, deployed at <https://ground3r.github.io/>.
+Static GitHub Pages site for **Ground3R: Streaming 3D Referring Expression Segmentation with Recurrent Multimodal Memory**, for <https://ground3r.github.io/>.
 
 ## Highlights of this build
 
@@ -8,10 +8,14 @@ Static GitHub Pages site for **Ground3R: Streaming 3D Referring Expression Segme
 - **Performance for GitHub Pages**:
   - Zero legacy frameworks (removed Bulma, jQuery, and the 1.1 MB FontAwesome bundle; replaced with lightweight inline SVGs and a single ~20 KB stylesheet).
   - Pre-compressed `.bin.gz` 3D point clouds and body meshes decoded via native browser `DecompressionStream('gzip')` with live download progress bars and automatic CDN-decoding detection.
-  - Target-preserving background subsampling on oversized streams (`app_*`, `nav_*`, 6-room gallery `g_*`), reducing total 3D binary payload from **160.8 MB to 41.6 MB** (-74%).
+  - Target-preserving background subsampling on oversized streams (`app_*`, `nav_*`, 6-room gallery `g_*`).
   - Lazy WebGL context creation and visibility-gated `requestAnimationFrame` loops (renderers sleep automatically when scrolled off-screen).
-  - `architecture.webp` (260 KB vs. 1.57 MB PNG) and `faststart`-muxed 720p video with `preload="none"`.
-  - Hover prefetching for instant room switching in the Live 3D Demo.
+  - `architecture.webp` and `faststart`-muxed 720p video with `preload="none"`.
+  - Hover prefetching for instant room switching in the Live 3D Demo and Qualitative Comparison.
+
+## Camera-ready examples
+
+The five Figure 3 cases and two cabinet examples use the same RGB prefixes and common crop as the paper. Rotate the four synchronized views by dragging. The checkbox switches the first view between 2D-Lift (OnlineRefer) and Two-Stage (CUT3R+MTU3D). The other views show MVGGT-streaming, Ground3R, and ground truth.
 
 ## Preview locally
 

@@ -1108,7 +1108,3 @@ p, li { text-wrap: pretty; }
   .bib { padding: 18px 18px; }
   .res-controls .toggle { margin-left: 0; }
 }
-
-.paper-panel { display: block; max-width: 980px; margin: 24px auto 0; cursor: zoom-in; }
-.paper-panel img { display: block; width: 100%; height: auto; border-radius: 12px; }
-#cmp-cases { justify-content: center; flex-wrap: wrap; }
